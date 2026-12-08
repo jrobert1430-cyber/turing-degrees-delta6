@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/jrobert1430-cyber/turing-degrees-delta6",
+  "title": "Uniform Delta_6-Definability of the Turing Jump, Iterated Jumps, and Every Arithmetic Degree in (D, <=_T)",
+  "author": "Josh Roberts",
+  "verified_utc": "2026-12-07T20:46:30Z",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "lean_modules": [
+    "TuringDelta6/Syntax.lean",
+    "TuringDelta6/Delta6Formula.lean",
+    "TuringDelta6/JumpRelation.lean",
+    "TuringDelta6/Algebra.lean",
+    "TuringDelta6/Persistence.lean",
+    "TuringDelta6/ForcingBridge.lean",
+    "TuringDelta6/Semantics.lean",
+    "TuringDelta6/ACA0Decode.lean",
+    "TuringDelta6/NonVacuity.lean"
+  ],
+  "lean_total_loc": 13486,
+  "lake_build_jobs": 22,
+  "lake_build_errors": 0,
+  "lake_build_warnings": 0,
+  "sorry_count": 0,
+  "custom_axioms": 0,
+  "audited_headline_theorems": 80,
+  "allowed_axioms_only": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "companion_obstructions_repo": "turing-degrees-obstructions (6 modules, 7077 LOC, 60 audited theorems)",
+  "python_quantifier_crosscheck": "PASS (Delta_6 for PhiSigma6/PhiPi6 and JumpSigma6/JumpPi6, axMExt=Pi_3)",
+  "arxiv_manuscript": {
+    "main_tex": "paper/main.tex",
+    "main_bbl": "paper/main.bbl",
+    "main_pdf": "paper/main.pdf",
+    "references_bib": "paper/references.bib",
+    "pdf_pages": 17,
+    "pdf_bytes": 487624,
+    "latex_warnings": 0,
+    "primary_category": "math.LO"
+  }
+}

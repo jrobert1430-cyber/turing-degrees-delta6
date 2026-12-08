@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or quantifier audit suite, please cite it as below."
+title: "Uniform Delta_6-Definability of the Turing Jump, Iterated Jumps, and Every Arithmetic Degree in (D, <=_T)"
+type: software
+version: "1.1.0"
+authors:
+  - family-names: "Roberts"
+    given-names: "Josh"
+repository-code: "https://github.com/jrobert1430-cyber/turing-degrees-delta6"
+license: MIT
+date-released: "2026-12-07"
+keywords:
+  - computability theory
+  - Turing degrees
+  - Turing jump
+  - first-order definability
+  - quantifier complexity
+  - Lean 4
+  - rigidity
+abstract: >-
+  Uniform Delta_6 (both Sigma_6 and Pi_6) first-order definitions in the pure partial-order
+  language {<=} of the Turing jump relation w = x', every iterated jump w = x^(n), and every
+  arithmetic Turing degree d in (D, <=_T), accompanied by a 13,486-LOC standalone core Lean 4.36
+  formalization (9 core modules + root import, 22 build jobs, 80 audited headline theorems,
+  0 sorry, no custom axiom declarations). Level 2-5 lower bounds and bridge obstructions are
+  factored into the standalone companion repository turing-degrees-obstructions.

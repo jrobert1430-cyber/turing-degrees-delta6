@@ -1,0 +1,526 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{
+  pdftitle={Uniform Delta-6 Definability of the Turing Jump, Iterated Jumps, and Every Arithmetic Degree in (D, <=T)},
+  pdfauthor={Josh Roberts}
+}
+
+\setlength{\LTcapwidth}{\textwidth}
+\emergencystretch=3em
+\def\UrlBreaks{\do\/\do-\do\_\do\.}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\leT}{\le_T}
+\newcommand{\eqT}{\equiv_T}
+\newcommand{\lang}{\mathcal{L}}
+\newcommand{\ACA}{\mathrm{ACA}_0}
+\newcommand{\ZFC}{\mathrm{ZFC}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\ddeg}{\mathbf{d}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Pfin}{\mathcal{P}_{\mathrm{fin}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Uniform $\Delta_6$-Definability of the Turing Jump, Iterated Jumps, and Every Arithmetic Degree in $(\mathcal{D}, \le_T)$}}
+\author{Josh Roberts}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish uniform $\Delta_6$ (simultaneously $\Sigma_6$ and $\Pi_6$) parameter-free first-order definitions in the pure partial-order language $\lang = \{\le\}$ of the Turing degrees $(\D, \leT)$ for: (i)~the binary Turing jump $w = x'$ and every iterated jump $w = x^{(n)}$ ($n \ge 1$)---which holds without global rigidity by Shore--Slaman jump invariance, improving Shore's pure-$\{\le\}$ $\Pi_9$ bound for $w = x'$ and $\Sigma_7 \land \Pi_7$ bound for $w = x''$; and (ii)~every individual arithmetic Turing degree $\ddeg$ (including every $\zero < \ddeg < \zero'$) assuming global rigidity of $(\D, \leT)$ (following OpenAI's unrefereed autumn 2026 proof), collapsing direct biinterpretability translations ($\Pi_{20}/\Pi_{11}$) to $\Delta_6$. The construction combines three reductions: a \emph{1-Round Persistence Elimination Lemma} over countable $\omega$-models of $\ACA$; a \emph{Tree-Indexed $\Pi_1$ Bridge with One-Time Pad} via Cohen $2$-genericity dropping isomorphism graphs from $\Sigma_3$ to $\Sigma_2$; and a $\Pi_3$ Skolemized $\ACA$ axiomatization via Lachlan--Lebeuf $3$-copy coding, MRDP verification, extensionality, and exact-pair standardness. We accompany the proof with a zero-dependency Lean~4.36 formalization ($13{,}486$ LOC, $9$ core modules, $80$ audited theorems, $0$~\texttt{sorry}, no custom axioms) verifying the closed $\Delta_6$ ASTs, prenex ranks, algebraic/persistence reductions, forcing-bridge lemmas, direct Tarski decoding of all $17$ $\ACA$ axioms, and explicit \code{Nonempty} consistency models. Companion repositories formalize Level-2 lower bounds and Level~3--5 architecture obstructions~\cite{roberts2026obstructions} and a conditional rigidity-free reduction of $w = x^{(n)}$ to a three-chart $\Delta_4$ coding bridge~\cite{roberts2026delta4}.
+
+\medskip
+\noindent\textbf{MSC 2020:} 03D28 (Primary); 03D30, 03C40, 03B35 (Secondary).\\
+\noindent\textbf{Keywords:} Turing degrees, Turing jump, first-order definability, quantifier-alternation complexity, Slaman--Woodin coding, Cohen $2$-genericity, Lean~4 formalization.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+The structure of the Turing degrees $(\D, \leT)$, introduced by Kleene and Post~\cite{kleenepost1954}, is one of the central objects of mathematical logic. For decades, two intertwined global questions dominated its first-order theory in the pure partial-order language $\lang = \{\le\}$: whether the Turing jump operator $x \mapsto x'$ and individual arithmetic degrees are first-order definable without parameters, and what their sharp quantifier-alternation complexity is.
+
+Shore and Slaman~\cite{shoreslaman1999} proved that the Turing jump $x \mapsto x'$ is first-order definable in $(\D, \leT)$ without parameters via Kumabe--Slaman forcing and their join theorem combined with Slaman--Woodin's double-jump definition (see also~\cite{slaman2008}). Subsequently, Shore~\cite{shore2007} gave direct, purely degree-theoretic, local definitions valid inside any jump ideal containing $\zero^{(\omega)}$, achieving $\Sigma_6 \land \Pi_6$ for $w = x''$ and $\Pi_8$ for $w = x'$ in the enriched language $\{\le, \vee, \wedge\}$; translating into the pure partial-order language $\{\le\}$ raises these bounds by one quantifier level to $\Sigma_7 \land \Pi_7$ for $w = x''$ and $\Pi_9$ for $w = x'$ (and hence $\Pi_9$ for the singleton $\{\zero'\}$ in pure $\{\le\}$, or $\Pi_8$ in $\{\le, \vee, \wedge\}$, by instantiating $x = \zero$ in the jump formula).\footnote{Regarding Shore's direct jump formula~\cite[Lemma~6.8]{shore2007}, Hart-Hodgson, Huang, and Ng~\cite[Remark~81]{harthodgson2026} raise a technical query concerning a quantifier in its displayed form; we record Shore's stated pure-$\{\le\}$ bounds here without adjudicating that remark.} Shore~\cite{shore2007} also established lower bounds for jump ideals, proving that no $\Pi_2$ or $\Sigma_2$ formula in pure $\{\le\}$ defines $\mathcal{L}_2$ or $\mathcal{L}_2(y)$.
+
+Before autumn 2026, every arithmetic degree $\ddeg \ge \zero''$ was already parameter-free definable via the Slaman--Woodin biinterpretability theorem on the cone above $\zero''$~\cite[Corollary~7.3.4]{slamanwoodin2005} (see also~\cite[Theorem~1.2]{shore2007}), whereas no intermediate degree $\zero < \ddeg < \zero'$ (and no degree not $\ge \zero''$) was known to be definable at any quantifier level. Following OpenAI's unrefereed proof of the rigidity of $(\D, \leT)$~\cite{openai2026rigidity} (with an expository note by Marks~\cite{marks2026exposition}), Slaman and Woodin's equivalence~\cite[Theorem~7.5.3]{slamanwoodin2005} yields parameter-free biinterpretability of $(\D, \leT)$ with full second-order arithmetic, making every arithmetic degree definable in pure $\{\le\}$. Reading the quantifier-alternation count directly from the Slaman--Woodin translation placed degrees $\zero \le \ddeg \le \zero'$ at $\Pi_{20}$, subsequently tightened in public discussion to $\Pi_{11}$~\cite{kjoshanssen2026}. Independently, in the November 2026 Caltech $\times$ SAIR Mathathon (Problem~3), Hart-Hodgson, Huang, and Ng~\cite[Corollary~100]{harthodgson2026} (Team Shandong, MATHATHON-T00003; unrefereed) obtained a $\Pi_6$ definition in pure $\{\le\}$ of the Turing jump $w = x'$ and of $\zero'$ conditional on an assumption~(T) strengthening Shore~\cite[Theorem~4.1]{shore2007}, while Team MATHATHON-T00089~\cite{mathathon2026t00089} reported $\Sigma_7/\Pi_7$ bounds. Compared with~\cite{harthodgson2026}, the present paper avoids assumption~(T), establishes the complementary $\Sigma_6$ half (achieving full $\Delta_6 = \Sigma_6 \land \Pi_6$), covers every iterated jump $w = x^{(n)}$ ($n \ge 1$) (rigidity-free via Shore--Slaman jump invariance) and every individual arithmetic degree $\ddeg$ (under global rigidity~\cite{openai2026rigidity}), introduces the three-to-one persistence reduction and $\Sigma_2$ tree-indexed bridge, and accompanies the argument with a standalone core Lean~4.36 formalization of the syntax, algebraic/persistence reductions, and direct Tarski-evaluation decoding of $\ACA$ (with Level-2 lower bounds and Level~3--5 architecture obstructions factored into the companion repository~\cite{roberts2026obstructions}).
+
+\paragraph{Concurrent Four-Block Work and Companion Conditional Reduction.}
+Concurrent with this manuscript, an unrefereed, non-formalized note by Mira-Cult~\cite{miracult2026} (December~7, 2026) proposes a parameter-free $\Delta_4$ ($\Sigma_4$ and $\Pi_4$) singleton definition of every arithmetic Turing degree in pure $\{\le\}$ using three nested charts, a $\Sigma_2$ XOR-meet degree decoder, and an internal Slaman--Woodin~\cite[Theorem~4.1.7]{slamanwoodin2005} arithmetic exclusion inside $\Pi_3$, relying critically on global rigidity of $\D$. In a companion note~\cite{roberts2026delta4}, we show how replacing global rigidity by Shore--Slaman jump invariance reduces $w = x^{(n)}$ to a three-chart $\Delta_4$ coding bridge (\code{ChartFormulaBridge}), conditional on that bridge. By contrast, the present paper gives a self-contained proof of the entire $\Delta_6$ coding, persistence, and Cohen $2$-generic bridge machinery together with our $13{,}486$-LOC Lean~4.36 formalization of the literal closed $\Delta_6$ ASTs, prenex ranks, algebraic/persistence reductions, and direct Tarski-evaluation decoding of all $17$ $\ACA$ axioms (\code{ACA0Decode.lean}).
+
+\paragraph{Overview and Rigidity Scope.}
+Without sharper coding and persistence reductions, the biinterpretability translation from rigidity leaves a wide gap between Lerman--Shore's $\Sigma_2$ lower bound~\cite{lermanshore1988} and naive upper bounds ($\Pi_{20}/\Pi_{11}$ for degrees below $\zero'$, and Shore's $\Pi_9$ for $w = x'$ in pure $\{\le\}$). Our three reductions collapse the upper bound uniformly to \textbf{$\Delta_6$ (both $\Sigma_6$ and $\Pi_6$)} in pure $\{\le\}$ for $w = x'$, every $w = x^{(n)}$, and every arithmetic degree $\ddeg$. Crucially, we distinguish the rigidity requirements of the two main theorems: Theorem~\ref{thm:arith} (arbitrary arithmetic singletons $\ddeg < \zero''$) relies essentially on global rigidity $\Aut(\D, \leT) = \{\id\}$~\cite{openai2026rigidity}, whereas Theorem~\ref{thm:jump} (the binary jump relation $w = x'$ and all iterates $w = x^{(n)}$) holds \emph{without} global rigidity by Shore--Slaman's unconditional jump invariance of $\Aut(\D)$~\cite{shoreslaman1999} (see Remark~\ref{rem:jump-rigidity-free}).
+
+\begin{theorem}[Uniform $\Delta_6$-Definability of the Turing Jump and Iterated Jumps]
+\label{thm:jump}
+In the pure partial-order language $\lang = \{\le\}$ of $(\D, \leT)$ (without assuming global rigidity), for every integer $n \ge 1$ there exist a literal prenex $\Sigma_6$ formula $\Psi^{\Sigma_6}_n(x, w)$ and a literal prenex $\Pi_6$ formula $\Psi^{\Pi_6}_n(x, w)$ (with sole free variables $x, w$) such that for all $x, w \in \D$:
+\[
+  (\D, \leT) \models \Psi^{\Sigma_6}_n(x, w)
+  \;\Longleftrightarrow\;
+  (\D, \leT) \models \Psi^{\Pi_6}_n(x, w)
+  \;\Longleftrightarrow\;
+  w = x^{(n)}.
+\]
+In particular ($n = 1$), the graph of the Turing jump $w = x'$ is $\Delta_6$-definable in pure $\lang = \{\le\}$.
+\end{theorem}
+
+\begin{remark}[Why Theorem~\ref{thm:jump} Requires No Global Rigidity]
+\label{rem:jump-rigidity-free}
+Even without assuming $\Aut(\D, \leT) = \{\id\}$, the proof of Lemma~\ref{lem:one-round} up to its penultimate sentence shows unconditionally (from Slaman--Woodin~\cite[Thms~3.2.3, 3.2.4, 4.1.4, 4.1.7, 4.4.3]{slamanwoodin2005}) that any $1$-round extendable assignment $A_1 = (M_1, f_1, I_1)$ satisfies $f_1 = \pi \upharpoonright D^{M_1}$ for some global automorphism $\pi \in \Aut(\D, \leT)$. By Shore--Slaman~\cite{shoreslaman1999}, every $\pi \in \Aut(\D, \leT)$ preserves the Turing jump, hence preserves $w = x^{(n)}$; thus $w = f_1([X_n]_T) = \pi([X_0]_T^{(n)}) = (\pi([X_0]_T))^{(n)} = x^{(n)}$ in Proposition~\ref{prop:dual-adequacy}(1). (In our Lean~4.36 module \code{Persistence.lean}, both Theorems~\ref{thm:jump} and~\ref{thm:arith} are currently proved uniformly from the bundled interface field \code{sw\_persistent\_plus\_openai\_rigidity}; separating the jump-invariance interface for $\Delta_4$ is carried out in~\cite{roberts2026delta4}.)
+\end{remark}
+
+\begin{theorem}[Uniform $\Delta_6$-Definability of Every Arithmetic Turing Degree]
+\label{thm:arith}
+Assume global rigidity of the Turing degrees, $\Aut(\D, \leT) = \{\id\}$~\cite{openai2026rigidity}. In pure $\lang = \{\le\}$, for every arithmetic Turing degree $\ddeg$ (in particular every $\zero \le \ddeg \le \zero'$, and $\zero^{(n)}$ for every $n \ge 1$), there exist a literal prenex $\Sigma_6$ formula $\Phi^{\Sigma_6}_{\ddeg}(x)$ and a literal prenex $\Pi_6$ formula $\Phi^{\Pi_6}_{\ddeg}(x)$ (with sole free variable $x$) such that for all $x \in \D$:
+\[
+  (\D, \leT) \models \Phi^{\Sigma_6}_{\ddeg}(x)
+  \;\Longleftrightarrow\;
+  (\D, \leT) \models \Phi^{\Pi_6}_{\ddeg}(x)
+  \;\Longleftrightarrow\;
+  x = \ddeg.
+\]
+\end{theorem}
+
+\begin{remark}[Proposition~S ($\Sigma_n \implies \Pi_n$) and Companion Lower Bounds]
+\label{rem:companion}
+For any singleton $\{d\}$ or total function graph $w = F(x)$ and any $n \ge 1$, a $\Sigma_n$ definition $\varphi$ automatically yields a $\Pi_n$ definition $\forall y\,(\varphi(y) \to y = x)$ (Proposition~S, unconditionally kernel-checked in our companion repository~\cite{roberts2026obstructions}); our explicit dual $\Pi_6$ formulas $\Phi^{\Pi_6}_{\ddeg}$ and $\Psi^{\Pi_6}_n$ provide independent direct constructions. On the lower-bound side, Lerman and Shore~\cite{lermanshore1988} proved that no nonzero Turing degree $\ddeg > \zero$ is $\Sigma_2$-definable (in fact every nonempty $\Sigma_2$ subset of $\D \setminus \{\zero\}$ has size $2^{\aleph_0}$), ruling out $\Sigma_2$-definability of both every $\ddeg > \zero$ and every iterated jump relation $w = x^{(n)}$. Full Lean~4.36 mechanizations of the Lerman--Shore $\Sigma_2$ lower bound, general finite-USL $\Pi_2$ non-definability (Full Theorem~A), Shore's countable $\Pi_2$ class $C_\omega$ and Theorems~W and~L, and the Level~3--5 $\Sigma_1$-bridge obstruction (Theorem~3.A) are isolated in the standalone companion paper and repository~\cite{roberts2026obstructions}.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Quantifier-alternation bounds in the pure partial-order language $\lang = \{\le\}$ of $(\D, \leT)$.}
+\label{tab:comparison}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\toprule
+Result / Reference & Quantifier Class in Pure $\{\le\}$ & Scope \\
+\midrule
+Trivial ($\forall y\,(x \le y)$) & $\Pi_1$ & Only $\zero$ \\
+Lerman--Shore (1988)~\cite{lermanshore1988} (mechanized in~\cite{roberts2026obstructions}) & No $\Sigma_2$ definition (every nonempty $\Sigma_2$ set in $\D \setminus \{\zero\}$ has size $2^{\aleph_0}$) & Every $\ddeg > \zero$ and every $w = x^{(n)}$ ($n \ge 1$) \\
+Shore (2007)~\cite{shore2007} & $\Pi_9$ ($w = x'$ and $\zero'$); $\Sigma_7 \land \Pi_7$ ($w = x''$) & Direct, local (any jump ideal $\ni \zero^{(\omega)}$), rigidity-free \\
+Hart-Hodgson--Huang--Ng (Nov.\ 2026)~\cite{harthodgson2026} & $\Pi_6$ ($w = x'$ and $\zero'$) & Global, unrefereed, conditional on assumption~(T) \\
+Kjos-Hanssen (Dec.\ 2026)~\cite{kjoshanssen2026} & $\Pi_{20}$ (tightened to $\Pi_{11}$) & Every $\zero \le \ddeg \le \zero'$ (via rigidity) \\
+Mira-Cult (Dec.\ 7, 2026)~\cite{miracult2026} & $\Delta_4$ ($\Sigma_4$ and $\Pi_4$; announced) & Arithmetic degree singletons only; unrefereed, non-formalized (needs rigidity; no $w = x^{(n)}$) \\
+Roberts (Dec.\ 2026)~\cite{roberts2026delta4} & $\Delta_4$ (conditional on three-chart bridge) & $w = x^{(n)}$, $\zero^{(n)}$ (rigidity-free reduction; Lean~4.36) \\
+\textbf{Theorems~\ref{thm:jump} \&~\ref{thm:arith}} & \textbf{$\Delta_6$ (both $\Sigma_6$ and $\Pi_6$)} & \textbf{$w = x^{(n)}$ (rigidity-free) \& all arithmetic $\ddeg$ (via rigidity); Lean~4.36 AST/semantics library} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Intuition and Overview of the Three Reductions]
+To see why six quantifier switches suffice regardless of which quantifier comes first, consider what it takes to identify a degree $x$ (or verify $w = x^{(n)}$) inside $(\D, \leT)$ using only $\le$. One guesses a finite tuple of degree parameters $A_1$ coding a countable standard model $M_1$ of $\ACA$, a countable ideal $I_1$, and an order isomorphism $f_1 : D^{M_1} \xrightarrow{\sim} I_1$. In the classical Slaman--Woodin translation, forcing $f_1$ to be the identity uses three nested extension rounds ($\exists A_0 \forall z_1 \exists A_1 \forall z_2 \exists A_2 \forall z_3 \exists A_3$, seven blocks) over models of a fragment of $\ZFC$, and coding the graph of $f_1$ takes $\Sigma_3$ (pushing surjectivity to $\Pi_4$). We cut both costs simultaneously:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{One-Round Persistence Elimination} (Section~\ref{sec:persistence}): replaces three extension rounds with \emph{one} round $\forall z_2 \exists A_2$ over $\omega$-models of $\ACA$ (without requiring $\zero' \in I_1$), reducing the rigidity-forcing clause to $\forall z_2 \exists A_2\,[\Pi_3] = \Pi_5$.
+  \item \emph{$\Pi_3$ Coded Standard $\ACA$} (Section~\ref{sec:coding}): uses Lachlan--Lebeuf $3$-copy $\Delta_1$-closure coding, MRDP Diophantine verification, extensionality (\code{axMExt}), and an anti-cheat independence relation $U$ to keep both $\mathrm{Assign}(A)$ and $\mathrm{Extends}(A_2, A_1)$ inside $\Pi_3$.
+  \item \emph{Tree-Indexed $\Pi_1$ Bridge + One-Time Pad} (Section~\ref{sec:bridge}): replaces Slaman--Woodin's $\Sigma_3$ graph coding with a pure $\Sigma_2$ predicate $R(u, d)$ built from a Cohen $2$-generic pair $(W, (C_j))$, keeping totality and surjectivity of $f$ in $\Pi_3$ and the target-matching clause in $\Sigma_2$.
+\end{enumerate}
+Putting the pieces together yields $\exists A_1\,[\Pi_3 \land \Pi_5 \land \Sigma_2] = \Sigma_6$ and $\forall A_1\,[(\Pi_3 \land \Pi_5) \to \Sigma_2] = \Pi_6$.
+\end{remark}
+
+% ===========================================================================
+\section{Preliminaries and Quantifier Accounting in Pure \texorpdfstring{$\lang = \{\le\}$}{L = \{<=\}}}
+\label{sec:prelim}
+
+Throughout, $(\D, \leT)$ denotes the upper semilattice of Turing degrees with least element $\zero$ and binary join $\vee$, considered in the \emph{pure partial-order language} $\lang = \{\le\}$. A formula is \emph{literal prenex $\Sigma_k$} (resp.\ $\Pi_k$) if it has at most $k$ alternating blocks of quantifiers starting with $\exists$ (resp.\ $\forall$) over a strictly quantifier-free matrix in $\lang = \{\le\}$. We write $\varphi \in \Sigma_k$ (resp.\ $\Pi_k$) when $\varphi$ is equivalent over all nonempty structures $(D, \le)$ to a literal prenex $\Sigma_k$ (resp.\ $\Pi_k$) formula, and $\Delta_k := \Sigma_k \cap \Pi_k$.
+
+In pure $\lang = \{\le\}$, the basic order-theoretic primitives have the following exact prenex ranks (all verified unconditionally in \code{TuringDelta6/Syntax.lean} and \code{Delta6Formula.lean}):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Quantifier-free ($\Delta_0$):} $x = y :\equiv (x \le y \land y \le x)$, $x < y :\equiv (x \le y \land \neg(y \le x))$, and exact-pair ideal membership $d \in I(a, b) :\equiv (d \le a \land d \le b)$.
+  \item \emph{Pure $\Pi_1$:} $x = \zero :\equiv \forall w\,(x \le w)$, binary join upper bound $z \le a \vee b :\equiv \forall w\,((a \le w \land b \le w) \to z \le w)$, and ternary join upper bound $z \le a \vee b \vee c :\equiv \forall w\,((a \le w \land b \le w \land c \le w) \to z \le w)$.
+  \item \emph{Strict $\Delta_2$ ($\Sigma_1 \land \Pi_1$):} minimality
+  \[
+    \mathrm{Min}(x) \;\equiv\; (\exists w_1\, x \not\le w_1) \;\land\; \forall y\,\bigl(y < x \to \forall w_2\,(y \le w_2)\bigr),
+  \]
+  and atom membership $x \in \mathrm{Atom}(a, b) :\equiv (x \in I(a, b) \land \mathrm{Min}(x))$.
+\end{itemize}
+Because $\Sigma_k$ is closed under $\land, \lor, \exists$ (and $\Pi_k$ under $\land, \lor, \forall$), $\neg(\Sigma_k) = \Pi_k$, and $\Sigma_k \cup \Pi_k \subseteq \Delta_{k+1}$, any implication $\alpha \to \beta$ with $\alpha \in \Sigma_k$ and $\beta \in \Pi_k$ sits in $\Pi_k$. Crucially, whenever a coded relation $R$ is simultaneously $\Pi_1$ and $\Sigma_1$ ($\Delta_1$), we choose the $\Sigma_1$ form in antecedents and the $\Pi_1$ form in consequents so that universal implications over $\Delta_2$ domain predicates remain in $\Pi_2$ rather than inflating to $\Pi_3$.
+
+% ===========================================================================
+\section{One-Round Persistence Elimination}
+\label{sec:persistence}
+
+Slaman and Woodin's global definability machinery~\cite[Definition~7.2.3 and Theorem~7.3.3]{slamanwoodin2005} uses three nested extension rounds over countable $\omega$-models of a fragment $T$ of $\ZFC$ to enforce $\zero' \in I_1$, $D^{M_1} = I_1$, and $D^{M_2} = I_2$. We eliminate the $\ZFC$-fragment, the requirement $\zero' \in I_1$, and both the first and third rounds.
+
+For a countable $\omega$-model $M \subseteq 2^\omega$ of $\ACA$, let $D^M := \{[X]_T : X \in M\}$ be the associated countable jump ideal in $\D$ (automatically containing $\zero'$ and closed under $\leT$, $\vee$, and Turing jump). An \emph{assignment} is a triple $A = (M, f, I)$ where $M \subseteq 2^\omega$ is a countable $\omega$-model of $\ACA$, $I \subseteq \D$ is a countable ideal, and $f : D^M \xrightarrow{\sim} I$ is an order isomorphism. We say $A_2 = (M_2, f_2, I_2)$ \emph{extends} $A_1 = (M_1, f_1, I_1)$ (written $\mathrm{Extends}(A_2, A_1)$) if $D^{M_1} \subseteq D^{M_2}$, $I_1 \subseteq I_2$, and $f_2 \upharpoonright D^{M_1} = f_1$.
+
+\begin{lemma}[1-Round Persistence Elimination]
+\label{lem:one-round}
+Let $A_1 = (M_1, f_1, I_1)$ be an assignment. Assume the single-round extension property:
+\begin{equation}
+\label{eq:one-round}
+  \forall z_2 \in \D\; \exists A_2 = (M_2, f_2, I_2)\;
+  \bigl[\,\mathrm{Assign}(A_2) \;\land\; \mathrm{Extends}(A_2, A_1) \;\land\; z_2 \in I_2\,\bigr].
+\end{equation}
+Then unconditionally $f_1 = \pi \upharpoonright D^{M_1}$ for some global automorphism $\pi \in \Aut(\D, \leT)$ (so $f_1$ preserves the Turing jump by Shore--Slaman~\cite{shoreslaman1999}). If in addition we assume global rigidity $\Aut(\D, \leT) = \{\id\}$~\cite{openai2026rigidity}, then $f_1(x) = x$ for every $x \in D^{M_1}$ (and in particular $I_1 = D^{M_1}$).
+\end{lemma}
+
+\begin{proof}
+Let $J_0$ be the smallest jump ideal of $\D$ containing $D^{M_1} \cup I_1 \cup \{\zero'\}$. Since $D^{M_1}$ and $I_1$ are countable, $J_0$ is a countable jump ideal containing $\zero'$. Choose a real $\mathbf{J}_0 \in 2^\omega$ computing a presentation of $J_0$, and set $p_{J_0} := [\mathbf{J}_0]_T$.
+
+For any degree $y \in \D$, let $J_y$ be the smallest jump ideal containing $J_0 \cup \{p_{J_0}, y\}$. Because $J_y$ is countable, it has an upper bound $b_y \in \D$. Instantiating~\eqref{eq:one-round} at $z_2 := b_y$ yields an assignment $A_2 = (M_2, f_2, I_2)$ extending $A_1$ with $b_y \in I_2$, hence $J_0 \subseteq J_y \subseteq I_2$ by downward closure of $I_2$. Note that $\zero' \in D^{M_1}$ (since $M_1 \models \ACA$), so $f_2(\zero') = f_1(\zero') \in I_1 \subseteq J_0 \subseteq J_y$.
+
+We now establish locality for any jump ideal $K \subseteq I_2$ containing $f_2(\zero')$ (specifically $K = J_0$ and $K = J_y$) in four steps via Slaman--Woodin~\cite[Theorems~3.2.3, 3.2.4, and the proofs of Theorems~4.1.4 and~7.2.4]{slamanwoodin2005}:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Since $\zero' \in J_0 \subseteq I_2$ and $D^{M_2}$ is a jump ideal order-isomorphic to $I_2$, the coding/decoding argument of~\cite[Theorems~3.2.3, 3.2.4, and~7.2.4]{slamanwoodin2005} (which uses only arithmetic closure of $D^{M_2}$) yields $I_2 \subseteq D^{M_2}$, hence $K \subseteq D^{M_2}$.
+  \item Because $f_2(\zero') \in K \subseteq I_2$, decoding inside the jump ideal $K$ gives $f_2^{-1}[K] \subseteq K$.
+  \item Since $\zero' \in K$, step~(2) implies $f_2^{-1}(\zero') \in K$.
+  \item Applying the same coding/decoding argument to $f_2^{-1}(\zero') \in K$ (as in the proof of~\cite[Theorem~4.1.4]{slamanwoodin2005}) gives $f_2[K] \subseteq K$.
+\end{enumerate}
+Thus $\rho_y := f_2 \upharpoonright J_y$ is an automorphism of $J_y$ extending $f_1$ whose restriction $\rho_y \upharpoonright J_0$ is an automorphism of $J_0$.
+
+Because $p_{J_0} \in J_y$, Slaman--Woodin~\cite[Theorem~4.1.7]{slamanwoodin2005} implies that $\rho_y \upharpoonright J_0$ has a presentation arithmetic in $\mathbf{J}_0$. Let $\{\tau_e\}_{e \in \omega}$ enumerate all functions $J_0 \to J_0$ arithmetic in $\mathbf{J}_0$. Suppose for contradiction that no $\tau_e$ is a persistent automorphism of $J_0$ extending $f_1$ (in the sense of~\cite[Definition~4.1.1]{slamanwoodin2005}). Then for each $e \in \omega$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item either $\tau_e$ fails to be an automorphism of $J_0$ extending $f_1$ (set $y_e := \zero'$), or
+  \item $\tau_e$ is not persistent, so there exists a blocking degree $y_e \in \D$ such that $\tau_e$ extends to no automorphism of any countable ideal $J \supseteq J_0 \cup \{y_e\}$.
+\end{itemize}
+Let $y^* \in \D$ be an upper bound for the countable sequence $\{y_e\}_{e \in \omega}$. Forming $\rho_{y^*} : J_{y^*} \xrightarrow{\sim} J_{y^*}$ as above gives an automorphism of $J_{y^*} \supseteq J_0 \cup \{p_{J_0}, y^*\}$ extending $f_1$ and restricting to an automorphism of $J_0$. By Theorem~4.1.7, $\rho_{y^*} \upharpoonright J_0 = \tau_e$ for some $e \in \omega$; since $y_e \leT y^* \in J_{y^*}$, we have $y_e \in J_{y^*}$, contradicting the choice of $y_e$.
+
+Hence some $\tau_e : J_0 \xrightarrow{\sim} J_0$ extending $f_1$ is a persistent automorphism of the countable ideal $J_0 \ni \zero'$. By Slaman--Woodin~\cite[Theorem~4.4.3]{slamanwoodin2005}, $\tau_e$ extends to a global automorphism $\pi \in \Aut(\D, \leT)$. By the Rigidity Theorem~\cite{openai2026rigidity}, $\pi = \id_{\D}$. Therefore $f_1 = \pi \upharpoonright D^{M_1} = \id_{D^{M_1}}$.
+\end{proof}
+
+\begin{proposition}[Dual $\Delta_6$ Reduction for Iterated Jumps and Arithmetic Degrees]
+\label{prop:dual-adequacy}
+Assume $\mathrm{Assign}(A)$ and $\mathrm{Extends}(A_2, A_1)$ are $\Pi_3$, $\mathrm{Pin}_{\ddeg}(A_1)$ is $\Pi_2$, and the graph predicate $R_F(X, d)$ for $f(X) = d$ is $\Sigma_2$ (Sections~\ref{sec:coding}--\ref{sec:bridge}). Suppose further that for every $x \in \D$ there exists an honest $1$-round extendable assignment $A_0 = (M_0, \id, D^{M_0})$ with $x \in D^{M_0}$ (established below from Lachlan--Lebeuf~\cite{lachlanlebeuf1976}, Spector~\cite{spector1956}, MRDP~\cite{matiyasevich1970}, and Lemma~\ref{lem:bridge}). Write $\mathrm{ExtClause}(A_1) :\equiv \forall z_2\,\exists A_2\,(\mathrm{Assign}(A_2) \land \mathrm{Extends}(A_2, A_1) \land z_2 \in I_2) \in \Pi_5$. Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Iterated Turing Jump ($n \ge 1$):} Let $\mathrm{TargetJump}_n(A_1, x, w) \in \Sigma_2$ assert
+  \[
+    \exists X_0, \dots, X_n \in M_1\;\Bigl(\bigwedge_{i=0}^{n-1} \mathrm{Jump}(X_i, X_{i+1}) \;\land\; x, w \in I_1 \;\land\; R_F(X_0, x) \;\land\; R_F(X_n, w)\Bigr).
+  \]
+  Then
+  \begin{align*}
+    \Psi^{\Sigma_6}_n(x, w) &:\equiv \exists A_1\,\bigl[\mathrm{Assign}(A_1) \land \mathrm{ExtClause}(A_1) \land \mathrm{TargetJump}_n(A_1, x, w)\bigr] \in \Sigma_6, \\
+    \Psi^{\Pi_6}_n(x, w) &:\equiv \forall A_1\,\bigl[(\mathrm{Assign}(A_1) \land \mathrm{ExtClause}(A_1) \land x \in I_1) \to \mathrm{TargetJump}_n(A_1, x, w)\bigr] \in \Pi_6
+  \end{align*}
+  both define $w = x^{(n)}$ in $(\D, \leT)$.
+  \item \textbf{Arithmetic Degree $\ddeg = [\Phi_e^{J^n(\emptyset)}]_T$ for good $(n, e)$:} Here $J(X) := \{k \in \omega : \Phi_k^X(k)\downarrow \in \{0, 1\}\}$ denotes the $0/1$-valued Turing jump operator (which satisfies $J(X) \equiv_1 X'$ by Myhill's theorem, so every arithmetic degree $\ddeg$ is realized by a \emph{good} pair $(n, e)$ for which $\Phi_e^{J^n(\emptyset)}$ is total and $\{0, 1\}$-valued). Letting $\mathrm{TargetMatch}(A_1, x) :\equiv (x \in I_1 \land R_F(z_{\ddeg}, x)) \in \Sigma_2$,
+  \begin{align*}
+    \Phi^{\Sigma_6}_{\ddeg}(x) &:\equiv \exists A_1\;\bigl[\mathrm{Assign}(A_1) \land \mathrm{Pin}_{\ddeg}(A_1) \land \mathrm{ExtClause}(A_1) \land \mathrm{TargetMatch}(A_1, x)\bigr] \;\in\; \Sigma_6, \\
+    \Phi^{\Pi_6}_{\ddeg}(x) &:\equiv \forall A_1\;\bigl[(\mathrm{Assign}(A_1) \land \mathrm{Pin}_{\ddeg}(A_1) \land \mathrm{ExtClause}(A_1)) \to \mathrm{TargetMatch}(A_1, x)\bigr] \;\in\; \Pi_6
+  \end{align*}
+  both define $x = \ddeg$ in $(\D, \leT)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We check~(1); the proof of~(2) is identical using $\mathrm{Pin}_{\ddeg}(A_1)$ in place of $x \in I_1$.
+For any $A_1$ satisfying $\mathrm{Assign}(A_1) \land \mathrm{ExtClause}(A_1)$, Lemma~\ref{lem:one-round} forces $f_1 = \id_{D^{M_1}}$ and $I_1 = D^{M_1}$. Because $M_1$ is a standard extensional $\omega$-model of $\ACA$, $\mathrm{Jump}(X, Y)$ holds in $M_1$ iff $Y = X'$ as subsets of $\omega$. Hence $\mathrm{TargetJump}_n(A_1, x, w)$ holds iff $x \in I_1$ and $w = x^{(n)}$.
+
+For $\Psi^{\Sigma_6}_n$: ($\Rightarrow$) follows immediately from the preceding equivalence. ($\Leftarrow$) if $w = x^{(n)}$, instantiate $A_1$ by an honest $1$-round extendable assignment $A_0$ with $x \in D^{M_0}$ (e.g., taking $M_0$ to be all reals arithmetic in a representative $X_0 \in x$); since $M_0$ is closed under Turing jump, $X_0', \dots, X_0^{(n)} \in M_0$, so $\mathrm{TargetJump}_n(A_0, x, w)$ holds.
+
+For $\Psi^{\Pi_6}_n$: ($\Rightarrow$) instantiate $\forall A_1$ at the honest assignment $A_0$ with $x \in I_0 = D^{M_0}$; the antecedent holds, so $\mathrm{TargetJump}_n(A_0, x, w)$ holds, forcing $w = x^{(n)}$. ($\Leftarrow$) if $w = x^{(n)}$ and $A_1$ satisfies the antecedent $\mathrm{Assign}(A_1) \land \mathrm{ExtClause}(A_1) \land x \in I_1$, then $x \in D^{M_1}$ and $f_1 = \id_{D^{M_1}}$; closure of $M_1$ under Turing jump puts $w = x^{(n)} \in D^{M_1} = I_1$ and witnesses $\mathrm{TargetJump}_n(A_1, x, w)$.
+
+For quantifier rank: $\mathrm{Assign} \in \Pi_3$, $\mathrm{ExtClause} \in \Pi_5$, $x \in I_1 \in \Delta_0$, and $\mathrm{TargetJump}_n \in \Sigma_2$. In $\Psi^{\Sigma_6}_n$, the matrix under $\exists A_1$ is $\Pi_3 \land \Pi_5 \land \Sigma_2 \subseteq \Pi_5$, yielding $\Sigma_6$. In $\Psi^{\Pi_6}_n$, the antecedent is $\Pi_5$ (so its negation is $\Sigma_5$) and the consequent is $\Sigma_2 \subseteq \Sigma_5$, so the implication is $\Sigma_5$ under $\forall A_1$, yielding $\Pi_6$.
+\end{proof}
+
+% ===========================================================================
+\section{\texorpdfstring{$\Pi_3$}{Pi\_3} Coding of Standard \texorpdfstring{$\ACA$}{ACA\_0}, Extensionality, and Extensions}
+\label{sec:coding}
+
+By Spector's Exact Pair Theorem~\cite{spector1956}, every countable ideal $I \subseteq \D$ has degrees $(a_I, b_I)$ such that $d \in I \iff d \leT a_I \land d \leT b_I$ ($\Delta_0$). We code a countable two-sorted structure $\mathcal{S} = (N, M; \{R_j\})$ with relations of arity $\le 3$ inside an initial segment of $\D$ so that every coded relation is $\Delta_1$ and every structural axiom sits in $\Pi_3$.
+
+\subsection{Three-Copy \texorpdfstring{$\Delta_1$}{Delta\_1}-Closure Coding via Lachlan--Lebeuf (1976)}
+
+Given a countable domain $V = N \sqcup M$ and a finite family $\mathcal{R} = \mathcal{R}_{01} \sqcup \mathcal{R}_{02} \sqcup \mathcal{R}_{012}$ of $(0, 1)$-binary, $(0, 2)$-binary (such as the copy bijection $p_{02}$), and $(0, 1, 2)$-ternary relations on $V$, form the countable atom set
+\[
+  \mathcal{A} \;:=\; A_0 \sqcup A_1 \sqcup A_2 \sqcup \{c_R, \bar{c}_R : R \in \mathcal{R}\},
+\]
+where $A_i = \{v^{(i)} : v \in V\}$ ($i \in \{0, 1, 2\}$) are three disjoint copies of $V$ and $c_R, \bar{c}_R$ are complementary tag atoms. Define $\cl : \Pfin(\mathcal{A}) \to \Pfin(\mathcal{A})$ by adding to $F \subseteq \mathcal{A}$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $c_R$ (resp.\ $\bar{c}_R$) whenever $a^{(0)}, b^{(1)} \in F$ and $R(a, b)$ (resp.\ $\neg R(a, b)$), for $R \in \mathcal{R}_{01}$;
+  \item $c_R$ (resp.\ $\bar{c}_R$) whenever $a^{(0)}, b^{(2)} \in F$ and $R(a, b)$ (resp.\ $\neg R(a, b)$), for $R \in \mathcal{R}_{02}$;
+  \item $c_R$ (resp.\ $\bar{c}_R$) whenever $a^{(0)}, b^{(1)}, c^{(2)} \in F$ and $R(a, b, c)$ (resp.\ $\neg R(a, b, c)$), for $R \in \mathcal{R}_{012}$.
+\end{itemize}
+Because $\cl$ never adds any copy-atom from $A_0 \sqcup A_1 \sqcup A_2$, we have $\cl(\cl(F)) = \cl(F)$ (verified unconditionally in \code{TuringDelta6/Algebra.lean}: \code{cl_idempotent}, \code{cl_pair_posTag}/\code{negTag}, \code{cl_pair02_posTag}/\code{negTag}, \code{cl_triple_posTag}/\code{negTag}), every singleton $\{x\}$ is closed (hence an atom of the upper semilattice $L_{\mathcal{S}}$ of finite closed subsets of $\mathcal{A}$ ordered by inclusion), every finite subset of $A_0$ is closed (forming an independent $\Pfin(A_0)$ ideal), and for every $a, b, c \in V$:
+\[
+  R(a, b, c) \;\Longleftrightarrow\; c_R \in \cl(\{a^{(0)}, b^{(1)}, c^{(2)}\}) \;\Longleftrightarrow\; \bar{c}_R \notin \cl(\{a^{(0)}, b^{(1)}, c^{(2)}\})
+\]
+(and analogously for $(0, 1)$- and $(0, 2)$-binary relations). By the \textbf{Lachlan--Lebeuf Theorem}~\cite{lachlanlebeuf1976} (generalizing Lerman~\cite{lerman1971} from finite lattices to arbitrary countable upper semilattices with least element), $L_{\mathcal{S}}$ embeds as an initial segment $I(a_L, b_L) \hookrightarrow \D$.
+
+Each element $v \in V$ is represented by its linked triple $(v^{(0)}, v^{(1)}, v^{(2)})$ of minimal atoms in $I(a_L, b_L)$ linked by coded copy-bijection tags $p_{01}, p_{02}$. Consequently:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Element membership $\mathrm{Elem}_N(v_0, v_1, v_2)$ and $\mathrm{Elem}_M(v_0, v_1, v_2)$ are $\Delta_2$ (atom membership is $\Sigma_1 \land \Pi_1$, and $p_{01}, p_{02}$ links are $\Pi_1$).
+  \item Every coded binary or ternary relation $R$ is simultaneously $\Pi_1$ ($c_R \le a_0 \vee b_1 [\vee c_2]$) and $\Sigma_1$ ($\bar{c}_R \not\le a_0 \vee b_1 [\vee c_2]$), with complementarity verified for every tag pair in $\Pi_2$.
+\end{itemize}
+
+\subsection{Skolemized \texorpdfstring{$\ACA$}{ACA\_0}, MRDP Verification, Extensionality, and Anti-Cheat Standardness}
+
+An assignment parameter block $A$ consists of $79$ degree variables (\code{AssignParams} in \code{Delta6Formula.lean}): exact pairs for $I$, $L_M$, and the three copies of $N$ and $M$; distinguished triples for $0_N$, $1_N$, $z_0$; $20$ complementary tag pairs ($p_{01}$, $p_{02}$, plus $\mathrm{Succ}$, $\mathrm{Add}$, $\mathrm{Mul}$, $\mathrm{Pair}$, $<_N$, $\mathrm{Mem}$, $\mathrm{Bit}$, $\mathrm{Len}$, $\mathrm{Kleene}_0$, $\mathrm{Kleene}_1$, $\mathrm{Init}$, $\mathrm{Val}_0$, $\mathrm{Val}_1$, $\mathrm{Jump}$, $\mathrm{Join}$, $\mathrm{Tot}$, $\mathrm{Comp}$, $\mathrm{Red}$); and two $7$-variable $\Sigma_2$ bridge blocks $\mathrm{bp}_U$ and $\mathrm{bp}_F$ (Section~\ref{sec:bridge}).
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Robinson arithmetic $Q^+$ and Cantor pairing ($\Pi_3$):} Standard axioms for $0_N$, $1_N$, $\mathrm{Succ}$, $\mathrm{Add}$, $\mathrm{Mul}$, $<_N$, plus exact polynomial verification $2z = (x+y)(x+y+1) + 2y$ for $\mathrm{Pair}(x, y, z)$.
+  \item \textbf{MRDP Diophantine verification and Contract~(C1)--(C5) ($\Pi_3$):} By Matiyasevich--Robinson--Davis--Putnam~\cite{dpr1961,matiyasevich1970}, each of the four primitive recursive predicates $\mathrm{Bit}$, $\mathrm{Len}$, $\mathrm{Kleene}_0$, $\mathrm{Kleene}_1$ and its complement is Diophantine over $(\N, +, \times)$. Compiling each polynomial identity via existential witness triples in $N$ puts each Diophantine check in $\Sigma_2$, hence both soundness ($R_{\Sigma_1} \to \exists\vec{w}\, P^+ = Q^+$) and completeness ($\neg R_{\Pi_1} \to \exists\vec{w}\, P^- = Q^-$) lie in $\Pi_3$. Explicitly, our MRDP specification tuple \texttt{mrdp : MrdpSpecs} is required to satisfy the following five-part contract (formalized as \code{ACA0Decode.MrdpCorrect}):
+  \begin{itemize}[leftmargin=*,nosep]
+    \item[\textbf{(C1)}] $\mathrm{Len}(\sigma, l)$ defines a total function $\mathrm{len} : \N \to \N$ coding string lengths;
+    \item[\textbf{(C2)}] $\mathrm{Kleene}_0(p, q)$ and $\mathrm{Kleene}_1(p, q)$ are disjoint, use-bounded, and monotone in finite oracle prefixes $\sigma$ (with $q = \mathrm{pair}(\sigma, t)$) for a universal $0/1$-valued partial oracle machine;
+    \item[\textbf{(C3)}] $\mathrm{Pair}$ matches the Cantor pairing polynomial $2z = (x+y)(x+y+1)+2y$ consistently with $\mathrm{Bit}(\sigma, c)$ and $\mathrm{Len}(\sigma, l)$ so that $\mathrm{Init}(X, \sigma) \iff \forall c < \mathrm{len}(\sigma)\,(\mathrm{Bit}(\sigma, c) \leftrightarrow c \in X)$;
+    \item[\textbf{(C4)}] The resulting universal numbering $(\Phi_e^X)$ is acceptable (satisfying $s$-$m$-$n$), so that $\mathrm{stdRed}(X, Y) \iff X \leT Y$, $J(X) := \{k : \Phi_k^X(k)\downarrow \in \{0, 1\}\}$ satisfies $[J(X)]_T = [X]_T'$, and any nonempty countable family of subsets of $\N$ closed under $J$, binary join, and total $\Phi_e$ projects to a Turing jump ideal;
+    \item[\textbf{(C5)}] The positive and negative Diophantine formulas in \code{mrdp} define exact complements on $(\N, +, \times)$ for each of $\mathrm{Bit}, \mathrm{Len}, \mathrm{Kleene}_0, \mathrm{Kleene}_1$.
+  \end{itemize}
+  \item \textbf{Anti-Cheat Standardness of $\mathcal{N}$ ($\Pi_3$):} Second-order induction over all Spector exact pairs $(u, v)$ on $N^{(0)}$,
+  \[\begin{aligned}
+    \forall u, v\,\forall n \in N\;\Bigl(\bigl(0_0 \in I(u, v) &\land \forall k, m \in N\,(\mathrm{Succ}(k, m) \land k_0 \in I(u, v) \to m_0 \in I(u, v))\bigr) \\
+    &\to n_0 \in I(u, v)\Bigr),
+  \end{aligned}\]
+  is $\Pi_3$. To prevent a non-standard model whose $N^{(0)}$-atoms are not independent from hiding the standard cut $\omega$ from exact pairs, we include a $\Sigma_2$ bridge relation $U(n_0, w)$ (intended as $w = 0_0 \vee 1_0 \vee \dots \vee (n-1)_0 \in L_M$) satisfying totality ($\forall n \in N\,\exists w \in L_M\, U(n_0, w)$, $\Pi_3$), monotonicity ($k <_N n \land U(k_0, w_1) \land U(n_0, w_2) \to k_0 \le w_2 \land w_1 \le w_2$, $\Pi_2$), and non-containment ($U(n_0, w) \to n_0 \not\le w$, $\Pi_2$).
+  \begin{lemma}[Anti-Cheat Standardness; Lean \code{CodedArith.is_standard}]
+  \label{lem:standard}
+  Every model satisfying $Q^+$, exact-pair induction, and the three $U$-axioms is standard ($\mathcal{N} \cong \omega$).
+  \end{lemma}
+  \begin{proof}
+  Let $I(\omega) := \{d \in \D : \exists k \in \omega\,(d \le \bar{0}_0 \vee \dots \vee \bar{k}_0)\}$ be the countable ideal generated by the standard numeral atoms. By Spector~\cite{spector1956}, $I(\omega) = I(u, v)$ for an exact pair $(u, v)$. Clearly $\bar{0}_0 \in I(u, v)$ and $I(u, v)$ is closed under $\mathrm{Succ}$. If $n^* \in N$ were non-standard, then $k <_N n^*$ for every standard $k \in \omega$; picking $w^* \in L_M$ with $U(n^*_0, w^*)$, monotonicity yields $\bar{k}_0 \le w^*$ for every $k \in \omega$, hence $d \le w^*$ for every $d \in I(\omega)$. Since $n^*_0 \not\le w^*$, we have $n^*_0 \notin I(\omega) = I(u, v)$, contradicting exact-pair induction.
+  \end{proof}
+  \item \textbf{Skolemized $\ACA$ and Extensionality ($\Pi_3$):} All closure and correctness axioms for $\mathrm{Init}$ ($\sigma \subset X$), $\mathrm{Val}_0/\mathrm{Val}_1$ ($\Phi_e^X(n)\downarrow = 0/1$), $\mathrm{Jump}$ ($e \in Y \leftrightarrow \mathrm{Val}_0(X, \langle e, e\rangle) \lor \mathrm{Val}_1(X, \langle e, e\rangle)$), $\mathrm{Join}$ ($Z = X \oplus Y$), $\mathrm{Tot}$ ($\forall n\,(\mathrm{Val}_0(X, \langle e, n\rangle) \lor \mathrm{Val}_1(X, \langle e, n\rangle))$), $\mathrm{Comp}$ ($Y = \Phi_e^X$), and $\mathrm{Red}$ ($X \leT Y \leftrightarrow \exists e\,(\mathrm{Tot}(Y, e) \land \mathrm{Comp}(Y, e, X))$) sit in $\Pi_3$. Crucially, we also include \emph{extensionality of $M$} (\code{axMExt} $\in \Pi_3$):
+  \[
+    \forall X, Y \in M\;\Bigl(\bigl(\forall n \in N\,(n \in X \leftrightarrow n \in Y)\bigr) \to X_0 = Y_0\Bigr).
+  \]
+  Without \code{axMExt}, $\mathrm{Comp}$ and $\mathrm{Red}$ would only be forced to be sound for $\leT$ rather than complete on duplicate codes of the same real, which could break well-definedness of $f$ on $D^M$. Because the antecedent $\forall n \in N\,(n \in X \leftrightarrow n \in Y)$ is $\Pi_2$, \code{axMExt} sits in $\Pi_3$.
+  \item \textbf{Isomorphism $f : D^M \xrightarrow{\sim} I$ ($\Pi_3$):} With $R_F(X_0, d) \in \Sigma_2$ (Section~\ref{sec:bridge}), totality ($\forall X \in M\,\exists d \in I\, R_F(X_0, d)$) and surjectivity ($\forall d \in I\,\exists X \in M\, R_F(X_0, d)$) are $\Pi_3$, while the order-biconditional
+  \[
+    \forall X, Y \in M\,\forall d_1, d_2 \in I\;\bigl((R_F(X_0, d_1) \land R_F(Y_0, d_2)) \to (\mathrm{Red}(X, Y) \leftrightarrow d_1 \le d_2)\bigr)
+  \]
+  is $\Pi_2$ and automatically forces single-valuedness and well-definedness on $D^M$ (Lean: \code{Algebra.graph_is_order_iso}).
+  \item \textbf{Extensions $\mathrm{Extends}(A_2, A_1)$ ($\Pi_3$) and Arithmetic Pinning $\mathrm{Pin}_{\ddeg}(A_1)$ ($\Pi_2$):} Using a $\Sigma_2$ bridge $\mathrm{bp}_\iota$ coding $\iota : N_1 \cup M_1 \hookrightarrow N_2 \cup M_2$, $\mathrm{Extends}(A_2, A_1)$ asserts totality of $\iota$ on $N_1$ and $M_1$ ($\Pi_3$), single-valuedness on $N_1$ ($\Pi_2$), preservation of $0_N$ ($\Sigma_2$), $\mathrm{Succ}$ on $N_1$ ($\Pi_2$), $\mathrm{Mem}$ ($\Pi_2$), and $f_2 \circ \iota = f_1$ ($\Pi_2$). By standardness of $N_1, N_2$, this forces $\iota(\bar{k}_1) = \bar{k}_2$ for all $k \in \omega$, hence exact bit-preservation of every real $X \in M_1$ (\code{Semantics.eval_extends_preserves_reals_standard}) and $D^{M_1} \subseteq D^{M_2}$, $f_2 \upharpoonright D^{M_1} = f_1$. For any good pair $(n, e)$ pinning an arithmetic degree $\ddeg = [\Phi_e^{J^n(\emptyset)}]_T$, $\mathrm{Pin}_{\ddeg}(A_1)$ anchors $A_1.z_0 = \emptyset$ ($\Pi_2$), chains $z_0 \xrightarrow{\mathrm{Jump}} \dots \xrightarrow{\mathrm{Jump}} z_n$ and $0_N \xrightarrow{\mathrm{Succ}} \dots \xrightarrow{\mathrm{Succ}} \bar{e}$, and asserts $\mathrm{Tot}(z_n, \bar{e}) \land \mathrm{Comp}(z_n, \bar{e}, z_{\ddeg})$---strictly $\Pi_2$, independent of $n$ and $e$. (For non-total pairs $(n, e)$, $\mathrm{Pin}$ is unsatisfiable, so $\Phi^{\Sigma_6}$ defines $\emptyset$ and $\Phi^{\Pi_6}$ defines $\D$.)
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Exact prenex rank breakdown of every formula component in pure $\lang = \{\le\}$ (machine-checked in \code{Delta6Formula.lean} and \code{JumpRelation.lean}).}
+\label{tab:ranks}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}l@{\quad}>{\raggedright\arraybackslash}p{0.37\textwidth}l@{}}
+\toprule
+Component & Rank & Component & Rank \\
+\midrule
+$\mathrm{Elem}_N, \mathrm{Elem}_M$ & $\Delta_2$ & $\mathrm{axAllMrdp}$, $\mathrm{axInduction2nd}$, $\mathrm{axIndepU}$ & $\Pi_3$ \\
+$P_F(c \vee d)$, $R(u, d)$ (bridge + OTP) & $\Sigma_2$ & $\mathrm{axACA0}$, $\mathrm{axFTot}$, $\mathrm{axFSurj}$, $\mathrm{axMExt}$ & $\Pi_3$ \\
+$\mathrm{fDiophEq}$ (MRDP equation) & $\Sigma_2$ & $\mathrm{Assign}(A)$ & $\Pi_3$ \\
+$\mathrm{axConstants}$, $\mathrm{axComp2}$, $\mathrm{axComp3}$, $\mathrm{axFOrder}$ & $\Pi_2$ & $\mathrm{Extends}(A_2, A_1)$ & $\Pi_3$ \\
+$\mathrm{Pin}_{\ddeg}(A_1)$ & $\Pi_2$ & $\mathrm{ExtClause}(A_1) = \forall z_2 \exists A_2\,[\Pi_3]$ & $\Pi_5$ \\
+$\mathrm{TargetMatch}$, $\mathrm{TargetJump}_n$ & $\Sigma_2$ & $\Phi^{\Sigma_6}_{\ddeg}, \Psi^{\Sigma_6}_n$ / $\Phi^{\Pi_6}_{\ddeg}, \Psi^{\Pi_6}_n$ & $\Sigma_6$ / $\Pi_6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{The Tree-Indexed \texorpdfstring{$\Pi_1$}{Pi\_1} Bridge and One-Time Pad}
+\label{sec:bridge}
+
+Standard Slaman--Woodin antichain coding puts the graph of a bijection or map $f : U \to I$ at $\Sigma_3$, which pushes surjectivity $\forall d \in I\,\exists u \in U\,(f(u)=d)$ to $\Pi_4$ and inflates the final bound to $\Pi_7/\Pi_8$. The following forcing construction drops the graph of \emph{any} function $f : U \to I$ from a countable set of pairwise distinct minimal-degree atoms $U = \{u_k\}_{k \in \omega}$ (with an injective enumeration $k \mapsto u_k$ and chosen representatives $U_k \in u_k$) into \emph{any} countable ideal $I = I(a_I, b_I)$ (including the case $U \subseteq I$, as needed for the independence map $U(n_0, w) : N^{(0)} \to L_M$, and the many-to-one case needed for $f : M \to I$) to \textbf{pure $\Sigma_2$}.
+
+Let $B^* \in 2^\omega$ compute a uniform presentation of $I$ together with uniformly $B^*$-computable representatives $F_k \in f(u_k)$ for all $k \in \omega$, and set the ground real
+\[
+  G_0 \;:=\; B^* \oplus \bigoplus_{j \in \omega} U_j.
+\]
+Choose $(W, C_0, C_1, \dots)$ \textbf{Cohen $2$-generic over $G_0$} (identifying $(W, (C_j))$ with a single element of $2^\omega$ via Cantor pairing $\langle \cdot, \cdot \rangle$). Note that the map $(W, (C_j)) \mapsto P_1$ below is uniformly $G_0$-computable. Let $c_k := [C_k]_T$, let $(a_C, b_C)$ be a Spector exact pair for the ideal $I_C$ generated by $\{c_k\}_{k \in \omega}$, and fix a bijective coding of finite binary strings $\sigma \in 2^{<\omega}$ into $\omega$. Define:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Tree-Indexed Bridge $P_1$:} For each $j \in \omega$ and $\sigma \in 2^{<\omega}$,
+  \[
+    P_1(\langle j, \sigma \rangle) \;:=\;
+    \begin{cases}
+      C_j(|\sigma|) & \text{if } \sigma \subset U_j,\\
+      W(\langle j, \sigma \rangle) & \text{otherwise},
+    \end{cases}
+    \qquad p_1 := [P_1]_T.
+  \]
+  \item \textbf{One-Time Pad $H_1$:} $H_1(\langle j, n \rangle) := C_j(n) \veebar F_j(n)$ (bitwise XOR, written $\veebar$ to distinguish it from Turing join $\oplus$), $h_1 := [H_1]_T$.
+  \item \textbf{Bare Antichain Predicate $P_F$:} Set $F := \{c_j \vee f(u_j) : j \in \omega\}$. Because $(C_j)$ are mutually $1$-generic over $B^*$ and every $f(u_k) \leT B^*$, we have $c_j \not\leT c_k \vee B^*$ for all $j \ne k$; hence $F$ is \emph{always} a countable antichain bounded by $b_F := b_C \vee [B^*]_T$, even if $f$ is many-to-one or takes value $\zero$. Let $(g_0, g_1, b_F)$ be the Slaman--Woodin antichain parameters for $F$~\cite[Lemma~3.1.7]{slamanwoodin2005}, yielding the bare $\Sigma_2$ predicate (dropping the $\Pi_3$ minimality clause):
+  \[
+    P_F(c \vee d) \;:\equiv\; c \le b_F \;\land\; d \le b_F \;\land\;
+    \exists z\,\bigl(z \le g_0 \vee c \vee d \;\land\; z \le g_1 \vee c \vee d \;\land\; z \not\le c \vee d\bigr).
+  \]
+\end{itemize}
+Define the \textbf{pure $\Sigma_2$} graph formula:
+\begin{equation}
+\label{eq:bridge}
+  R(u, d) \;:\equiv\; \exists c \in I(a_C, b_C)\;\bigl[\,c \le u \vee p_1 \;\land\; d \le h_1 \vee c \;\land\; P_F(c \vee d)\,\bigr].
+\end{equation}
+
+\begin{lemma}[Tree-Indexed $\Pi_1$ Bridge + One-Time Pad Exactness]
+\label{lem:bridge}
+For every minimal atom $u_k \in U$ and every degree $d \in I$:
+\[
+  R(u_k, d) \;\Longleftrightarrow\; d = f(u_k).
+\]
+\end{lemma}
+
+\begin{proof}
+$(\Leftarrow)$ Take $c := c_k \in I_C$. Since $C_k(n) = P_1(\langle k, U_k \upharpoonright n \rangle)$ for all $n$, we have $c_k \leT u_k \vee p_1$ (explicitly mechanized as \code{bridgeDecoder_computes} in \code{ForcingBridge.lean}). Since $F_k(n) = H_1(\langle k, n \rangle) \veebar C_k(n)$, we have $f(u_k) \leT h_1 \vee c_k$ (\code{otpDecoder_computes}). Finally, $c_k \vee f(u_k) \in F$ implies $P_F(c_k \vee f(u_k))$ by Slaman--Woodin~\cite[Lemma~3.1.7(1)]{slamanwoodin2005}.
+
+\medskip
+\noindent$(\Rightarrow)$ Suppose $c \in I_C$ witnesses $R(u_k, d)$. Since $I_C$ is the ideal generated by $\{c_j\}_{j \in \omega}$, there is a finite set $S \subseteq \omega \setminus \{k\}$ such that $c \leT c_k \vee \bigvee_{j \in S} c_j$. We establish $d = f(u_k)$ in three steps.
+
+\paragraph{Step 1: $c \leT c_k$.}
+Write $C_S := \bigoplus_{j \in S} C_j$. Suppose for contradiction that $Z = \Phi_{e_1}(C_k \oplus C_S) = \Phi_{e_2}(U_k \oplus P_1) \in 2^\omega$ satisfies $Z \not\leT C_k$. Modifying $\Phi_{e_2}$ if needed so that any output $> 1$ is cut to $1$, we assume $\Phi_{e_2}$ is $\{0, 1\}$-valued whenever it halts. By van Lambalgen's theorem for Cohen genericity~\cite[Proposition~2.2]{yu2006}, $C_S$ is $1$-generic over $G_0 \oplus C_k \ge_T U_k \oplus C_k$; hence $Z \leT U_k \oplus C_k$ together with $Z \leT C_k \oplus C_S$ would force $Z \leT C_k$, so $Z \not\leT U_k \oplus C_k$.
+
+\emph{Root and string-to-condition map.}
+Because $(W, (C_i))$ is $2$-generic over $G_0$ and the map $(W, (C_i)) \mapsto P_1$ is uniformly $G_0$-computable, there is a finite Cohen condition $q \subset (W, (C_i))$ forcing totality of $\Phi_{e_1}(C_k \oplus C_S)$ and $\Phi_{e_2}(U_k \oplus P_1)$ and $\Phi_{e_1}(C_k \oplus C_S) = \Phi_{e_2}(U_k \oplus P_1)$. Choose $L \in \omega$ strictly larger than every $P_1$-position whose underlying $(W, (C_i))$-coordinate is constrained by $q$, and set $q_{P_1} := P_1 \upharpoonright L$. For any finite binary string $\pi \supseteq q_{P_1}$, define the finite assignment
+\[
+  r_\pi \;:=\; q \;\cup\; \bigl\{(\text{coordinate carried by } x) \mapsto \pi(x) : x < |\pi|\bigr\},
+\]
+where coordinate $x = \langle j, \sigma \rangle$ carries $C_j(|\sigma|)$ if $\sigma \subset U_j$ and $W(\langle j, \sigma \rangle)$ otherwise. Because the Cantor pairing $\langle \cdot, \cdot \rangle$ and the string coding are bijections and $\pi$ extends $q_{P_1}$ (which already agrees with $q$ on all coordinates below $L$), $r_\pi$ is a well-defined finite Cohen condition extending $q$ whose induced $P_1$-trace is $\pi$.
+
+\emph{Density of $C_k$-consistent convergence.}
+Call a finite string $\pi \supseteq q_{P_1}$ \emph{$C_k$-consistent} if $\pi(\langle k, U_k \upharpoonright m \rangle) = C_k(m)$ whenever $\langle k, U_k \upharpoonright m \rangle < |\pi|$. We show that for every $C_k$-consistent $\pi \supseteq q_{P_1}$ and every $n \in \omega$, there exists a $C_k$-consistent extension $\pi' \supseteq \pi$ with $\Phi_{e_2}(U_k \oplus \pi')(n)\downarrow$. First, every finite string $\tau \supseteq q_{P_1}$ is the $P_1$-trace of $r_\tau \supseteq q$, and $q$ forces totality of $\Phi_{e_2}(U_k \oplus P_1)$, so every $\tau \supseteq q_{P_1}$ has some extension $\tau' \supseteq \tau$ with $\Phi_{e_2}(U_k \oplus \tau')(n)\downarrow$. Now consider the $\Sigma^0_1(U_k)$ set of finite binary strings
+\[\begin{aligned}
+  E_{\pi, n} \;:=\; \Bigl\{\alpha \in 2^{<\omega} : \exists \pi' \supseteq \pi\,\Bigl(&\forall m\,\bigl(\langle k, U_k \upharpoonright m \rangle < |\pi'| \to m < |\alpha| \land \pi'(\langle k, U_k \upharpoonright m \rangle) = \alpha(m)\bigr) \\
+  &\land\; \Phi_{e_2}(U_k \oplus \pi')(n)\downarrow\Bigr)\Bigr\}.
+\end{aligned}\]
+If $C_k$ avoided $E_{\pi, n}$ via some prefix $\alpha_0 \subset C_k$, then extending $\pi$ $C_k$-consistently past the first $|\alpha_0|$ column-$k$ branch positions $\langle k, U_k \upharpoonright m \rangle$ ($m < |\alpha_0|$) yields a string $\tau \supseteq \pi$ whose convergent extension $\tau' \supseteq \tau$ reads off a branch string $\alpha \supseteq \alpha_0$ in $E_{\pi, n}$, a contradiction. Since $C_k$ is $1$-generic over $U_k$ (again by~\cite[Proposition~2.2]{yu2006}), $C_k$ meets $E_{\pi, n}$, providing the desired $C_k$-consistent convergent extension $\pi' \supseteq \pi$.
+
+\emph{Uniform search and extend-to-convergence walk.}
+Fix any $M \ge L$. If for every $n \in \omega$ all $C_k$-consistent extensions $\pi \supseteq P_1 \upharpoonright M$ with $\Phi_{e_2}(U_k \oplus \pi)(n)\downarrow$ produced the same output value, then fixing the single finite prefix $P_1 \upharpoonright M$ would allow $U_k \oplus C_k$ to compute $Z(n)$ by searching for the first $C_k$-consistent convergent extension, contradicting $Z \not\leT U_k \oplus C_k$. Hence for every $M \ge L$ there exist $n \in \omega$ and two $C_k$-consistent strings $\pi_0, \pi_1 \supseteq q_{P_1}$ of common length $N > M$ satisfying $\pi_0 \upharpoonright M = \pi_1 \upharpoonright M$ and $\Phi_{e_2}(U_k \oplus \pi_0)(n)\downarrow = 0 \ne 1 = \Phi_{e_2}(U_k \oplus \pi_1)(n)\downarrow$ (witnessed by any splitting pair above $P_1 \upharpoonright M$). Crucially, $U_k \oplus C_k$ finds such a tuple $(n, \pi_0, \pi_1)$ \emph{uniformly in $M$} using only the fixed finite parameter $q_{P_1}$ (never needing $P_1 \upharpoonright M$).
+
+Applying the \emph{Partial-Oracle Extend-to-Convergence Bit-Flip Extraction Theorem} (mechanized unconditionally as \code{extend_to_convergence_bit_flip} in \code{ForcingBridge.lean}): walk one unprotected coordinate $u \in [M, N)$ at a time from $\pi_0$ toward $\pi_1$, never altering positions $< M$ or column-$k$ coding positions $\langle k, U_k \upharpoonright m \rangle$. Whenever an intermediate string $\tau$ has not yet converged on $\Phi_{e_2}(U_k \oplus \tau)(n)$, use the density property above to find (effectively in $U_k \oplus C_k$) a $C_k$-consistent finite tail $\eta$ with $\Phi_{e_2}(U_k \oplus (\tau \mathbin{\Vert} \eta))(n)\downarrow$, and append the same $\eta$ to both endpoints and all remaining strings of the walk. By monotonicity of oracle computation, this effectively extracts two $C_k$-consistent strings $\pi'_0, \pi'_1 \supseteq q_{P_1}$ of equal length disagreeing at \emph{strictly one} unprotected coordinate $u_M = \langle j_M, \sigma_M \rangle \in [M, N)$ with $\Phi_{e_2}(U_k \oplus \pi'_0)(n)\downarrow = 0$ and $\Phi_{e_2}(U_k \oplus \pi'_1)(n)\downarrow = 1$. Thus the map $M \mapsto u_M = \langle j_M, \sigma_M \rangle$ is $(U_k \oplus C_k)$-computable.
+
+\emph{Off-branch exclusion via explicit splicing.}
+We claim $j_M \in S$ and $\sigma_M \subset U_{j_M}$. Suppose not. Then $\pi'_0$ and $\pi'_1$ agree on every column-$i$ branch coding position for all $i \in S \cup \{k\}$ (\code{off_branch_agrees_on_S}), so $r_{\pi'_0}$ and $r_{\pi'_1}$ induce the exact same restriction on all $(C_k, C_S)$-coordinates. Because $r_{\pi'_0} \supseteq q$ and $q$ forces totality of $\Phi_{e_1}(C_k \oplus C_S)$, choose a finite extension $r \supseteq r_{\pi'_0}$ deciding $\Phi_{e_1}(C_k \oplus C_S)(n) = v \in \{0, 1\}$. If $v = 1$, then $r$ already extends $q$ and forces $\Phi_{e_1}(n) = 1 \ne 0 = \Phi_{e_2}(n)$. If $v = 0$, then the spliced assignment
+\[
+  r^* \;:=\; r_{\pi'_1} \;\cup\; \bigl(r \upharpoonright \{(C_k, C_S)\text{-coordinates}\}\bigr)
+\]
+is a well-defined finite Cohen condition extending $q$ (because $r_{\pi'_0}$ and $r_{\pi'_1}$ agree identically on all $(C_k, C_S)$-coordinates and differ only at the single coordinate carried by $u_M$, which is not a $(C_k, C_S)$-coordinate) and forces $\Phi_{e_1}(n) = 0 \ne 1 = \Phi_{e_2}(n)$. Either case contradicts $q \Vdash \Phi_{e_1} = \Phi_{e_2}$.
+
+\emph{Pigeonhole and cancellation.}
+Hence for every $M \ge L$, $u_M = \langle j_M, \sigma_M \rangle \ge M$ has $j_M \in S$ and $\sigma_M \subset U_{j_M}$. Since $S$ is finite and $u_M \ge M \to \infty$, by finite pigeonhole (\code{finite_pigeonhole_hit}) some single $j \in S$ occurs with arbitrarily long prefixes $\sigma_M \subset U_j$. Then $U_j(x) = \sigma_M(x)$ for the least $M \ge L$ with $j_M = j$ and $|\sigma_M| > x$, giving $U_j \leT U_k \oplus C_k$. Since $C_k$ is $1$-generic over $G_0 \ge_T U_k \oplus U_j$, cancellation forces $U_j \leT U_k$, contradicting that $k \mapsto u_k$ is injective onto distinct minimal degrees. Therefore $c \leT c_k$.
+
+\paragraph{Step 2: $d \leT f(u_k)$.}
+From $c \leT c_k$ and $d \leT h_1 \vee c$ we obtain $d \leT h_1 \vee c_k$. Consider the bitwise XOR homeomorphism $\Theta_k((C_i)_{i \in \omega}) := (C'_i)_{i \in \omega}$ where $C'_k := C_k$ and $C'_j := C_j \veebar F_j$ for $j \ne k$. Because $(F_j)$ is uniformly $B^*$-computable, $\Theta_k$ is a $B^*$-computable involution on $2^\omega$ preserving prefix inclusion and every $\Sigma^0_n(B^*)$ set of conditions (\code{otpHomeo_involutive} and \code{otpHomeo_preserves_genericity} in \code{ForcingBridge.lean}). Thus $R_{\mathrm{otp}} := \Theta_k((C_i))$ is $1$-generic over $B^*$, and $H_1 \oplus C_k \eqT R_{\mathrm{otp}} \oplus F_k$ (\code{otpReal_from_homeo}). Since $d, F_k \leT B^*$, $1$-genericity of $R_{\mathrm{otp}}$ over $B^*$ yields $d \leT R_{\mathrm{otp}} \oplus F_k \implies d \leT F_k$, i.e.\ $d \leT f(u_k)$.
+
+\paragraph{Step 3: $f(u_k) \leT d$.}
+Since $c \in I_C$ and $d \in I$, we have $c \vee d \leT b_C \vee [B^*]_T = b_F$. By Slaman--Woodin~\cite[Lemma~3.1.7(2)]{slamanwoodin2005}, any degree below $b_F$ satisfying the bare $\Sigma_2$ predicate $P_F$ lies above at least one element of the antichain $F$. Hence $P_F(c \vee d)$ yields some $j \in \omega$ with $c_j \vee f(u_j) \leT c \vee d \leT c_k \vee d$. Because $d \leT B^*$ and $(C_i)$ are mutually $1$-generic over $B^*$ (using~\cite[Proposition~2.2]{yu2006}), we cannot have $j \ne k$ (else $c_j \leT c_k \vee B^*$), so $j = k$ and $f(u_k) \leT c_k \vee d$. Finally, $1$-genericity of $C_k$ over $B^* \ge_T d, f(u_k)$ forces $f(u_k) \leT d$.
+
+Combining Steps~2 and~3 gives $d = f(u_k)$.
+\end{proof}
+
+\begin{lemma}[Honest Witness Existence]
+\label{lem:honest}
+Fix any \textnormal{\texttt{mrdp : MrdpSpecs}} satisfying Contract~\textbf{(C1)}--\textbf{(C5)}.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item For every degree $x \in \D$, there exists an assignment parameter tuple $\sigma_0$ in $(\D, \leT)$ satisfying $\mathrm{Assign}(A_1)$, $\mathrm{ExtClause}(A_1)$, and $x \in I_1$.
+  \item For every good pair $(n, e)$ pinning an arithmetic degree $\ddeg = [\Phi_e^{J^n(\emptyset)}]_T$, there exists an assignment parameter tuple $\sigma_0$ in $(\D, \leT)$ satisfying $\mathrm{Assign}(A_1)$, $\mathrm{Pin}_{\ddeg}(A_1)$, and $\mathrm{ExtClause}(A_1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first state the general realization bridge: given any countable $\omega$-model $M \subseteq 2^\omega$ of $\ACA$ (so $D^M$ is a countable jump ideal containing all arithmetic degrees) with $V := \omega \sqcup M$ (choosing one unique code per subset $X \in M$ so extensionality holds), form the $3$-copy closure upper semilattice $L_M$ of Section~\ref{sec:coding} for all $20$ relations ($p_{01}$, $p_{02}$, $\mathrm{Succ}$, $\mathrm{Add}$, $\mathrm{Mul}$, $\mathrm{Pair}$, $<_N$, $\mathrm{Mem}$, $\mathrm{Bit}$, $\mathrm{Len}$, $\mathrm{Kleene}_0$, $\mathrm{Kleene}_1$, $\mathrm{Init}$, $\mathrm{Val}_0$, $\mathrm{Val}_1$, $\mathrm{Jump}$, $\mathrm{Join}$, $\mathrm{Tot}$, $\mathrm{Comp}$, $\mathrm{Red}$) evaluated on the true standard $(\omega, M)$. Embed $L_M$ as an initial segment $I(a_L, b_L) \hookrightarrow \D$ via Lachlan--Lebeuf~\cite{lachlanlebeuf1976}, and apply Spector's Exact Pair Theorem~\cite{spector1956} to pick exact pairs for $I := D^M$ and for the six atom-copy ideals $N^{(i)}, M^{(i)}$ ($i \in \{0, 1, 2\}$). Set the distinguished triples to $0_N, 1_N, z_0 := \emptyset \in M$, and apply Lemma~\ref{lem:bridge} twice:
+\begin{itemize}[leftmargin=*,nosep]
+  \item once to the map $k^{(0)} \mapsto 0^{(0)} \vee \dots \vee (k-1)^{(0)} \in L_M$ (with $0^{(0)} \mapsto \zero$), producing $\mathrm{bp}_U$ coding the anti-cheat relation $U$;
+  \item once to the canonical degree map $X^{(0)} \mapsto [X]_T \in D^M = I$, producing $\mathrm{bp}_F$ coding $f_1 = \id_{D^M}$.
+\end{itemize}
+We verify all $12$ conjuncts of $\mathrm{Assign}(A_1)$ (\code{Delta6Formula.Assign}):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Constants, complementarity, and copy bijections (conjuncts 0--2):} Because $L_M$ is an initial segment of $\D$, every singleton $\{a\}$ is an atom of $\D$ lying in $I(a_L, b_L)$, complementary tags satisfy $c_R \le \vec{x} \iff \bar{c}_R \not\le \vec{x}$ by \code{Algebra.cl_pair_posTag}/\code{negTag}--\code{cl_triple_posTag}/\code{negTag}, and $p_{01}, p_{02}$ link exact copy triples.
+  \item \emph{$Q^+$, pairing, MRDP, induction, and anti-cheat $U$ (conjuncts 3--6):} Standard $(\omega, +, \times, <)$ satisfies $Q^+$ and the Cantor pairing polynomial; Contract~(C1)--(C5) ensures both positive and negative Diophantine witnesses exist in $\omega$; exact-pair induction holds because $N^{(0)}$ is literally $\omega$; and Lemma~\ref{lem:bridge} makes $\mathrm{bp}_U$ exact for $U(k^{(0)}, \bigvee_{j < k} j^{(0)})$, which is total, monotone, and satisfies $k^{(0)} \not\le \bigvee_{j < k} j^{(0)}$ since $N^{(0)}$ is an independent $\Pfin$-ideal in $L_M$.
+  \item \emph{$\ACA$, isomorphism $f$, and extensionality (conjuncts 7--11):} Since $M$ is an $\omega$-model of $\ACA$, all $17$ Skolemized $\ACA$ axioms hold; Lemma~\ref{lem:bridge} makes $\mathrm{bp}_F$ exact for $X^{(0)} \mapsto [X]_T$, which is total, surjective onto $I = D^M$, and order-preserving for $\mathrm{Red}(X, Y) \iff [X]_T \leT [Y]_T$; and \code{axMExt} holds because distinct elements of $M$ are distinct subsets of $\omega$.
+\end{itemize}
+To verify $\mathrm{ExtClause}(A_1)$, fix any $z_2 \in \D$, let $M_2 \supseteq M$ be the smallest countable $\omega$-model of $\ACA$ containing $M$ and a representative of $z_2$ (so $z_2 \in D^{M_2} = I_2$), and realize $\mathrm{Assign}(A_2)$ for $M_2$ by the exact same construction. Applying Lemma~\ref{lem:bridge} a third time to the inclusion map $\iota : N_1^{(0)} \sqcup M_1^{(0)} \hookrightarrow N_2^{(0)} \sqcup M_2^{(0)}$ (sending each $k \in \omega$ to $k$ and each $X \in M_1$ to $X \in M_2$) yields $\mathrm{bp}_\iota$ satisfying all $9$ conjuncts of $\mathrm{Extends}(A_1, A_2, \mathrm{bp}_\iota)$: $I_1 = D^{M_1} \subseteq D^{M_2} = I_2$; totality and single-valuedness of $\iota$ on $N_1, M_1$; preservation of $0_N$, $\mathrm{Succ}$, and $\mathrm{Mem}$; and $f_2(\iota(X)) = [X]_T = f_1(X)$.
+
+Finally, for~(1), take $M$ to be the smallest countable $\omega$-model of $\ACA$ containing a representative of $x$, so $x \in D^M = I_1$. For~(2), take $M$ to be the arithmetic sets (the minimal $\omega$-model of $\ACA$): since $(n, e)$ is good, $\emptyset, J(\emptyset), \dots, J^n(\emptyset)$ and $Z_{\ddeg} := \Phi_e^{J^n(\emptyset)}$ all lie in $M$, witnessing $\mathrm{Pin}_{\ddeg}(A_1)$ with $z_{\ddeg} := Z_{\ddeg}$. Together with Proposition~\ref{prop:dual-adequacy}, this completes the proofs of Theorems~\ref{thm:jump} and~\ref{thm:arith}.
+\end{proof}
+
+% ===========================================================================
+\section{Companion Level 2--5 Obstructions (Summary and Cross-Reference)}
+\label{sec:lower}
+
+To keep the present manuscript and core Lean~4.36 library sharply focused on the uniform $\Delta_6$ upper bounds (Theorems~\ref{thm:jump} and~\ref{thm:arith}), all standalone Level~2--5 lower bounds, witness-confinement theorems, and bridge-flattening barriers have been factored into the companion zero-dependency Lean~4.36 repository \code{turing-degrees-obstructions}~\cite{roberts2026obstructions} ($6$ modules, $7{,}077$ LOC, $60$ audited theorems, $0$~\code{sorry}). Briefly, that companion establishes:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Level~2 $\Sigma_2$ impossibility (after Lerman--Shore~\cite{lermanshore1988}):} logic-free order-theoretic mechanization (\code{LermanKPPoset}) proving no nonzero degree $\ddeg > \zero$ and no iterated jump relation $w = x^{(n)}$ ($n \ge 1$) is $\Sigma_2$-definable (with the $2^{\aleph_0}$ cardinality lift via Lerman~\cite{lerman1971}, Abraham--Shore~\cite{abrahamshore1986}, and Suslin's theorem).
+  \item \emph{Level~2 $\Pi_2$ bounds and confinement:} Proposition~S ($\Sigma_n \implies \Pi_n$ for singletons and total function graphs); Full Theorem~A via a general finite-USL amalgam $W_L$ proving universal degrees for every finite lower-cone type $L$ are not $\Pi_2$-definable; Shore's countable $\Pi_2$ class $C_\omega$ in pure $\{\le\}$; Theorem~W (witness confinement for $\zero'$); and Theorem~L (equivalence below $\zero''$ between bounded-$\Pi_2$ transfer and finite-USL end-extension \code{LSExt}, isolating the first undecided $\Sigma_2$ instance $Q''$).
+  \item \emph{Level~3--5 bridge-flattening and $0$-round obstructions:} Theorem~3.A (via Lemmas~C/D and Posner--Robinson cupping~\cite{posnerrobinson1981}) proving that no $\Sigma_1$ bridge graph whose witnesses lie outside $< e$ can pin $e \ge \zero'$ from below; countable-admissible coordinate shrinkability; Theorem~R (cone-rigidity reduction); Theorem~Z ($I^{(\omega)}$ direct-sum $0$-round barrier); Proposition~B's $\Sigma_5$ one-round budget; and the Syntactic Totality Lemma. (As noted in~\cite{roberts2026obstructions}, these Level~3--5 architecture obstructions govern one-round persistence whose $\Sigma_2$ bridge graph cannot be flattened to $\Sigma_1$ and do not obstruct multi-chart $\Sigma_2$-decoder architectures such as~\cite{miracult2026,roberts2026delta4}.)
+\end{itemize}
+
+% ===========================================================================
+\section{Lean 4.36 Formalization, Verification Boundary, and AI-Assistance Disclosure}
+\label{sec:lean}
+
+The core Lean~4.36.0 repository (\url{https://github.com/jrobert1430-cyber/turing-degrees-delta6}) has zero external dependencies (pure Lean~4.36 core; $13{,}486$ LOC across $9$ core modules plus the root import file), compiles cleanly via \texttt{lake build} ($22/22$ jobs, $0$ errors, $0$ warnings, $0$~\code{sorry}), and contains no custom \code{axiom} declarations: all $80$ audited core headline theorems in \code{scripts/audit_axioms.lean} depend solely on Lean's standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with external computability and forcing hypotheses passed explicitly as structure parameters. In the broader Lean~4 landscape for Turing-degree definability, we note Cureton's Mathlib-based formalization of Shore--Slaman jump definability~\cite{cureton2026turingjump} (which does not track quantifier alternation), OpenAI's Comparator-checked Lean~4 formalization of rigidity~\cite{openai2026rigidity}, and our companion obstructions repository~\cite{roberts2026obstructions}; the present core library focuses strictly on exact pure-$\{\le\}$ $\Delta_6$ prenex syntax, algebraic/persistence reductions, direct Tarski-evaluation decoding of \code{Assign}, all $17$ \code{axACA0} conjuncts, \code{Extends}, \code{PinArith}, and \code{TargetJumpIter}, and core non-vacuity models.
+
+To uphold strict epistemic transparency, Table~\ref{tab:lean} separates (i)~unconditionally kernel-checked theorems, (ii)~parameterized reductions, and (iii)~paper-level computability and forcing components. Notably, successive adversarial audits surfaced concrete interface flaws in earlier drafts---an unrestricted \code{OracleFunc.run} in the preliminary \code{Lemma22Context}, and missing \texttt{eval Assign}, \texttt{eval PinArith}, and \texttt{eval ExtClause} guards in the preliminary \code{TarskiDelta6Bridge} and \code{TarskiJumpBridge} \code{decode} fields (as well as three obstruction-interface flaws now repaired in~\cite{roberts2026obstructions}). All core flaws have been repaired: \code{Lemma22Context} now carries an explicit computability predicate \code{IsComputable} with all constructive forcing helpers wired load-bearingly onto \code{step1_collapse_derived} and \code{lemma_2_2_exactness}; \code{TarskiDelta6Bridge} and \code{TarskiJumpBridge} are parameterized by the non-vacuous per-model \code{AssignRealization} interface (derived in \code{ACA0Decode.lean} directly from the countability-guarded MRDP contract \code{MrdpCorrect}~(C1)--(C5) and \code{eval_axACA0_complete} via \code{eval_axMExt}, with \code{ExtClause} decoded directly via \code{realize_extClause_assignment} and coded jump totality discharged unconditionally via \code{eval_assign_jump_tot}); and \code{NonVacuity.lean} supplies explicit \code{Nonempty} consistency witnesses for every core abstract interface (\code{ExactPairChain}, \code{RigidChain}, \code{LermanClosedUSL}, and the abstract countable \code{Op}-degree model \code{DegOp} for \code{Lemma22Context}, plus unconditional non-collapse proofs \code{lemma22Context_infinite_antichain} and \code{lemma22Context_bridge_not_above_C}).
+
+{\small
+\begin{longtable}{@{}lrl@{}}
+\caption{Standalone core Lean~4.36 formalization ($13{,}486$ LOC across $9$ core modules + root import, $22/22$ build jobs, $80$ audited headline theorems, $0$~\code{sorry}, no custom \code{axiom} declarations).}
+\label{tab:lean}\\
+\toprule
+Module & LOC & \parbox[t]{0.55\textwidth}{\raggedright Kernel-Verified Content \& Honest Verification Tier} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\footnotesize\emph{Table~\ref{tab:lean} (continued)}} \\
+\toprule
+Module & LOC & \parbox[t]{0.55\textwidth}{\raggedright Kernel-Verified Content \& Honest Verification Tier} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\code{Syntax.lean} & $872$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional:} $\lang = \{\le\}$ AST, Tarski semantics, \code{PrenexSigma}/\code{Pi}, \code{prenex_and_closed}, \code{prenexNeg_sound}, \code{isFree} lemmas.} \\
+\addlinespace[4pt]
+\code{Delta6Formula.lean} & $3{,}190$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional (indexed by \code{MrdpSpecs}):} Closed zero-placeholder \code{Assign} ($12$ conjuncts, incl.\ \code{axMExt}), \code{Extends}, \code{PinArith}, \code{PhiSigma6_d}/\code{PhiPi6_d} ($\Sigma_6/\Pi_6$), sole free variable \code{x=0}, \code{all_params_lt_sBase}. (Independent Python AST check confirms $0$ binder shadows across $11{,}524$ binders.)} \\
+\addlinespace[4pt]
+\code{JumpRelation.lean} & $194$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional (indexed by \code{MrdpSpecs}):} Closed \code{JumpSigma6_c}/\code{JumpPi6_c} ($\Sigma_6/\Pi_6$ for $w = x^{(n)}$), free vars $\subseteq \{0, 1\}$, \code{jump_params_lt_sBase} ($0$ shadows across $11{,}514$ binders via Python AST check).} \\
+\addlinespace[4pt]
+\code{Algebra.lean} & $562$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional:} $3$-copy $(0,1)+(0,2)+(0,1,2)$ \code{cl_idempotent} \& $\Delta_1$ tag coding, \code{graph_is_order_iso}. \emph{Modulo Spector (1956):} \code{CodedArith.is_standard}.} \\
+\addlinespace[4pt]
+\code{Persistence.lean} & $473$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional:} \code{single_bit_flip_extraction}. \emph{Modulo Slaman--Woodin + Rigidity (\code{PublishedComputabilityTheorems}):} \code{one_round_persistence_elimination}, \code{dual_delta6_adequacy}.} \\
+\addlinespace[4pt]
+\code{ForcingBridge.lean} & $1{,}149$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional:} Concrete $(\Leftarrow)$ finite-use decoders (\code{bridgeDecoder_computes}, \code{otpDecoder_computes}), partial-oracle \code{extend_to_convergence_bit_flip}, \code{off_branch_agrees_on_S}, \code{finite_pigeonhole_hit}, \code{otpHomeo_preserves_genericity}. \emph{Modulo computability-restricted \code{Lemma22Context}:} \code{step1_collapse_derived} \& \code{lemma_2_2_exactness}.} \\
+\addlinespace[4pt]
+\code{Semantics.lean} & $3{,}538$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Direct AST Tarski-evaluation theorems:} \code{eval_assign_standard_nat}, \code{eval_assign_order_iso}, \code{eval_axMExt}, \code{eval_extends_preserves_reals_standard}, \code{eval_pinArith_standard}/\code{chain}, \code{eval_assign_jump_tot}, \code{realize_extClause_assignment}, \code{eval_targetJumpIter_standard}, plus \code{eval_phiSigma6_d_and_phiPi6_d_iff} \& \code{eval_jumpSigma6_c_and_jumpPi6_c_iff} parameterized by \code{AssignRealization}.} \\
+\addlinespace[4pt]
+\code{ACA0Decode.lean} & $1{,}801$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Direct Tarski decoding of all $17$ \code{axACA0} conjuncts:} \code{eval_aca0_init_iff}--\code{eval_aca0_red_iff}, \code{eval_aca0_join_ideal}, \code{eval_axACA0_complete} (sound \& complete via \code{eval_axMExt}); plus countability-guarded \code{MrdpCorrect}~(C1)--(C5) $\to$ \code{assignRealization_of_aca0} $\to$ \code{eval_phiSigma6_d_and_phiPi6_d_with_aca0} \& \code{eval_jumpSigma6_c_and_jumpPi6_c_with_aca0}.} \\
+\addlinespace[4pt]
+\code{NonVacuity.lean} & $1{,}698$ & \parbox[t]{0.55\textwidth}{\raggedright\emph{Unconditional:} Explicit \code{Nonempty} consistency witnesses for \code{CodedArith} (\code{ExactPairChain}), \code{PublishedComputabilityTheorems} (\code{RigidChain}), \code{LermanClosedUSL} (local \code{USL0}), and abstract \code{Lemma22Context} (\code{DegOp}), plus \code{lemma22Context_infinite_antichain} \& \code{lemma22Context_bridge_not_above_C}.} \\
+\end{longtable}
+}
+
+\paragraph{Explicitly Paper-Level Components.}
+The following classical computability and forcing components are proved on paper in Sections~\ref{sec:persistence}--\ref{sec:bridge} rather than mechanized from scratch over a concrete Lean formalization of Turing machines:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Instantiating \code{PublishedComputabilityTheorems} (Slaman--Woodin~\cite{slamanwoodin2005} Theorems~3.2.3, 3.2.4, 4.1.4/7.2.4, 4.1.7, 4.4.3 and the Rigidity Theorem~\cite{openai2026rigidity}) over a concrete Lean definition of $(\D, \leT)$.
+  \item Instantiating \code{Lemma22Context} on actual Turing degrees via Cohen $1$- and $2$-genericity forcing over $G_0$, Yu~\cite[Proposition~2.2]{yu2006}, and Slaman--Woodin Lemma~3.1.7(1)--(2) (while the $(\Leftarrow)$ decoders, partial-oracle bit-flip walk, off-branch invariance, pigeonhole, XOR homeomorphism lemmas, \code{lemma_2_2_exactness}, and an abstract \code{Op}-degree consistency model \code{nonempty_lemma22Context} are kernel-checked in \code{ForcingBridge.lean} and \code{NonVacuity.lean}).
+  \item Constructing explicit MRDP polynomials~\cite{matiyasevich1970} satisfying Contract~\textbf{(C1)}--\textbf{(C5)} (\code{ACA0Decode.MrdpCorrect}), proving honest-witness existence (Lemma~\ref{lem:honest}) via Lachlan--Lebeuf~\cite{lachlanlebeuf1976}, Spector~\cite{spector1956}, and Lemma~\ref{lem:bridge}, and instantiating \code{TarskiDelta6Bridge}/\code{TarskiJumpBridge} on a concrete Lean model of $(\D, \leT)$ (while \code{Semantics.lean} and \code{ACA0Decode.lean} directly decode \code{Assign}, all $17$ \code{axACA0} conjuncts, \code{axMExt}, \code{Extends}, \code{ExtClause}, \code{PinArith}, and \code{TargetJumpIter} under \code{Formula.eval} and derive the bridges from \code{MrdpCorrect} + \code{honest}).
+\end{enumerate}
+
+\paragraph{AI-Assistance and Formal Verification Disclosure.}
+In accordance with scholarly transparency and arXiv authorship guidelines, the sole author (Josh Roberts) takes full responsibility for every mathematical claim, proof, formalization boundary, and bibliographic reference in this manuscript. Both custom locally trained reasoning models and an automated formal-verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), were used under human direction for proof-strategy exploration, Lean~4 tactic engineering, LaTeX drafting, and adversarial red-teaming (which surfaced the extensionality requirement \code{axMExt}, the partial-oracle extend-to-convergence step, and the interface flaws in preliminary drafts of \code{Lemma22Context} and \code{TarskiDelta6Bridge}/\code{TarskiJumpBridge} that were subsequently repaired and documented in \code{NonVacuity.lean} and \code{docs/VERIFICATION_BOUNDARY.md}). We emphasize the distinction between AI-assisted discovery and deterministic proof checking: none of these models or tools are required to verify the results of this paper---all Lean claims in Table~\ref{tab:lean} are independently checked by the deterministic Lean~4.36 kernel using only standard axioms, while all paper-level forcing and computability proofs in Sections~\ref{sec:persistence}--\ref{sec:bridge} have been audited line-by-line by the author and remain open to standard peer refereeing.
+
+% ===========================================================================
+\section{Open Questions}
+\label{sec:open}
+
+Theorems~\ref{thm:jump} and~\ref{thm:arith} together with Lerman--Shore~\cite{lermanshore1988} place the exact quantifier-alternation complexity in pure $\lang = \{\le\}$ of defining $w = x'$, $w = x^{(n)}$, and every arithmetic degree between $\Pi_2/\Sigma_3$ and $\Delta_6$. Three natural questions remain open:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Can any of $\Pi_2, \Sigma_3, \Pi_3, \Sigma_4, \Pi_4, \Sigma_5, \Pi_5$ define the \emph{binary Turing jump relation} $w = x'$ (or every iterated jump $w = x^{(n)}$) in pure $\lang = \{\le\}$ unconditionally? In particular, can the concurrent unrefereed $\Delta_4$ arithmetic-singleton construction of Mira-Cult~\cite{miracult2026} be independently refereed and mechanized in Lean~4 to discharge the \code{ChartFormulaBridge} hypothesis in our companion rigidity-free $\Delta_4$ reduction~\cite{roberts2026delta4}? (Companion results in~\cite{roberts2026obstructions} further confine any $\Pi_2$-transfer witness $e \ne \zero'$ to Shore's countable arithmetic class $C_\omega$ and isolate a concrete first undecided $\Sigma_2$ instance $Q''$ below $\zero''$.)
+  \item Can Shore's local, rigidity-free jump definitions~\cite{shore2007} inside jump ideals containing $\zero^{(\omega)}$ be tightened below $\Pi_9$ for $w = x'$ in pure $\{\le\}$ without invoking global rigidity?
+  \item Mechanizing Cohen $2$-genericity forcing, Lachlan--Lebeuf initial segments, explicit MRDP polynomials, and a concrete Lean formalization of $(\D, \leT)$ + Rigidity to instantiate \code{Lemma22Context}, \code{PublishedComputabilityTheorems}, and \code{MrdpCorrect} end-to-end would close the remaining paper-level gap completely.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,118 @@
+\begin{thebibliography}{10}
+
+\bibitem{abrahamshore1986}
+Uri Abraham and Richard~A. Shore.
+\newblock Initial segments of the degrees of size {$\aleph_1$}.
+\newblock {\em Israel Journal of Mathematics}, 53(1):1--51, 1986.
+
+\bibitem{cureton2026turingjump}
+Dean Cureton.
+\newblock {TuringJump}: {Lean~4} formalization of {Shore} and {Slaman}'s theorem on the definability of the {Turing} jump.
+\newblock GitHub repository (\url{https://github.com/deancureton/TuringJump}, commit \texttt{a36f5b3}), December 2026.
+
+\bibitem{dpr1961}
+Martin Davis, Hilary Putnam, and Julia Robinson.
+\newblock The decision problem for exponential {Diophantine} equations.
+\newblock {\em Annals of Mathematics}, 74(3):425--436, 1961.
+
+\bibitem{harthodgson2026}
+Nathan Hart-Hodgson, Jiahui Huang, and Chi~Kin Ng.
+\newblock On the quantifier complexity of defining the {Turing} jump in the partial order of {Turing} degrees.
+\newblock Caltech $\times$ SAIR Mathathon (Problem 3, Team Shandong, MATHATHON-T00003), GitHub repository (\url{https://github.com/harthodg/turing-jump-quantifier-complexity}, commit \texttt{44d7dc7}), November 15 2026.
+
+\bibitem{kjoshanssen2026}
+Bj{\o}rn Kjos-Hanssen.
+\newblock Note on {${\Pi_{20}}$} and {${\Pi_{11}}$} definability of {Turing} degrees below {$\mathbf{0}'$} via rigidity.
+\newblock Informal communication (public post and thread on X, \url{https://x.com/kjoshanssen/status/2129477546366705881}), December 2026.
+
+\bibitem{kleenepost1954}
+Stephen~Cole Kleene and Emil~L. Post.
+\newblock The upper semi-lattice of degrees of recursive unsolvability.
+\newblock {\em Annals of Mathematics}, 59(3):379--407, 1954.
+
+\bibitem{lachlanlebeuf1976}
+Alistair~H. Lachlan and Robert Lebeuf.
+\newblock Countable initial segments of the degrees of unsolvability.
+\newblock {\em The Journal of Symbolic Logic}, 41(2):289--300, 1976.
+
+\bibitem{lerman1971}
+Manuel Lerman.
+\newblock Initial segments of the degrees of unsolvability.
+\newblock {\em Annals of Mathematics}, 93(2):365--389, 1971.
+
+\bibitem{lermanshore1988}
+Manuel Lerman and Richard~A. Shore.
+\newblock Decidability and invariant classes for degree structures.
+\newblock {\em Transactions of the American Mathematical Society}, 310(2):669--692, 1988.
+
+\bibitem{marks2026exposition}
+Andrew Marks.
+\newblock Rigidity of the {Turing} degrees (after {OpenAI}).
+\newblock Expository notes, UC Berkeley (\url{https://math.berkeley.edu/~marks/notes/aut.pdf}), October 7 2026.
+
+\bibitem{matiyasevich1970}
+Yuri~V. Matiyasevich.
+\newblock Enumerable sets are {Diophantine}.
+\newblock {\em Soviet Mathematics Doklady}, 11:354--358, 1970.
+
+\bibitem{miracult2026}
+{Mira-Cult}.
+\newblock Four-block ({$\Delta_4$}) definitions of arithmetic {T}uring degrees and a two-block lower bound.
+\newblock Unrefereed GitHub note \texttt{Mira-Cult/math}, commit \texttt{67e4d74}, \url{https://github.com/Mira-Cult/math/tree/67e4d741503d11e6968c076f398dd5fee39ecd55/notes/logic/turing-degree-four-block-definitions}, December 2026.
+
+\bibitem{openai2026rigidity}
+{OpenAI}.
+\newblock Rigidity of the {Turing} degrees.
+\newblock OpenAI Mathematics Preprints repository (\url{https://github.com/openai/math}, commit \texttt{adc7f12}; unrefereed, with Lean~4 verification in \texttt{OAI.TuringRigidity}), September 24 (released October 6) 2026.
+
+\bibitem{posnerrobinson1981}
+David~B. Posner and Robert~W. Robinson.
+\newblock Degrees joining to {$\mathbf{0}'$}.
+\newblock {\em The Journal of Symbolic Logic}, 46(4):714--722, 1981.
+
+\bibitem{roberts2026obstructions}
+Josh Roberts.
+\newblock Definability obstructions in {$(\mathcal{D}, \le_T)$}: A {Lean~4.36} map of level-2 lower bounds and level~3--5 architecture obstructions.
+\newblock Standalone companion {Lean~4.36} repository \texttt{turing-degrees-obstructions}, \url{https://github.com/jrobert1430-cyber/turing-degrees-obstructions}, December 2026.
+
+\bibitem{roberts2026delta4}
+Josh Roberts.
+\newblock A rigidity-free reduction of the {T}uring jump and iterated jumps to a three-chart coding bridge in {$(\mathcal{D}, \le_T)$}.
+\newblock Standalone companion {Lean~4.36} repository \texttt{turing-degrees-delta4}, \url{https://github.com/jrobert1430-cyber/turing-degrees-delta4}, December 2026.
+
+\bibitem{shore2007}
+Richard~A. Shore.
+\newblock Direct and local definitions of the {Turing} jump.
+\newblock {\em Journal of Mathematical Logic}, 7(2):229--262, 2007.
+
+\bibitem{shoreslaman1999}
+Richard~A. Shore and Theodore~A. Slaman.
+\newblock Defining the {Turing} jump.
+\newblock {\em Mathematical Research Letters}, 6(6):711--722, 1999.
+
+\bibitem{slaman2008}
+Theodore~A. Slaman.
+\newblock Global properties of the {Turing} degrees and the {Turing} jump.
+\newblock In {\em Computational Prospects of Infinity, Part~II: Presented Talks}, volume~15 of {\em Lecture Notes Series, Institute for Mathematical Sciences, National University of Singapore}, pages 83--101. World Scientific, 2008.
+
+\bibitem{slamanwoodin2005}
+Theodore~A. Slaman and W.~Hugh Woodin.
+\newblock Definability in degree structures.
+\newblock Unpublished monograph manuscript (Chapters 3, 4, and 7; \url{https://math.berkeley.edu/~slaman/talks/sw.pdf}), July 2005.
+
+\bibitem{spector1956}
+Clifford Spector.
+\newblock On degrees of recursive unsolvability.
+\newblock {\em Annals of Mathematics}, 64(3):581--592, 1956.
+
+\bibitem{mathathon2026t00089}
+{Team MATHATHON-T00089}.
+\newblock Quantifier complexity of the {Turing} jump ({Caltech $\times$ SAIR Mathathon Problem 3} submission).
+\newblock Unrefereed competition summary (\url{https://mathathon-scores.sair.foundation}), November 2026.
+
+\bibitem{yu2006}
+Liang Yu.
+\newblock Lowness for genericity.
+\newblock {\em Archive for Mathematical Logic}, 45(2):233--238, 2006.
+
+\end{thebibliography}
