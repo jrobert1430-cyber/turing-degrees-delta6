@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniform Δ₆-Definability in (𝒟, ≤_T) — Arithmetic Degrees &amp; Iterated Jumps</title>
+  <meta name="description" content="Uniform Δ₆ (Σ₆ and Π₆) first-order definitions in pure {≤} for every arithmetic Turing degree and every iterated jump w = x⁽ⁿ⁾, with a 13,486-LOC Lean 4.36 core library.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .stat .v.bad { color: var(--danger); }
+    .stat .v.good { color: var(--ok); }
+    .stat .v.acc { color: var(--accent); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-bad { color: var(--danger); font-weight: 600; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    .pill-acc { color: var(--accent); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Computability Theory · Pure Partial-Order Language ℒ = {≤}</div>
+  <h1>Uniform Δ₆-Definability in <code>(𝒟, ≤_T)</code></h1>
+  <p class="lead">Explicit simultaneous Σ₆ and Π₆ first-order definitions in pure <code>{≤}</code> for every arithmetic Turing degree <strong>d</strong> and every iterated Turing jump <code>w = x⁽ⁿ⁾</code> (n ≥ 1), paired with a zero-dependency Lean 4.36 core formalization.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/turing-degrees-delta6">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/paper/main.pdf">Manuscript PDF (17 pp.)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/docs/VERIFICATION_BOUNDARY.md">Verification Boundary</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/docs/EXPOSITION.md">Exposition</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/docs/PLAIN_ENGLISH.md">Plain-English Guide</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line:</strong> Keep only the "no harder than" ordering <code>≤_T</code> on Turing degrees and discard all labels for programs, oracles, and numbers. Using the autumn 2026 rigidity proof for <code>(𝒟, ≤_T)</code>, this project constructs closed 6-round (<strong>Δ₆ = Σ₆ ∧ Π₆</strong>) formulas in pure <code>ℒ = {≤}</code> defining every arithmetic degree <strong>d</strong> and every iterated jump <code>w = x⁽ⁿ⁾</code>. Lean 4.36 unconditionally kernel-checks the closed formula ASTs, exact prenex ranks, closure algebra, and Tarski-evaluation decoding across <code>80/80</code> audited theorems (<code>0 sorry</code>, <code>0</code> custom axioms), while the forcing/rigidity bridges remain explicitly parameterized (proved on paper in <code>paper/main.tex</code>).
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Definability Upper Bound</div>
+      <div class="v good">Δ₆ (Σ₆ ∧ Π₆)</div>
+      <div class="s">All arithmetic d &amp; w = x⁽ⁿ⁾</div>
+    </div>
+    <div class="stat">
+      <div class="k">Lean 4.36 Axiom Audit</div>
+      <div class="v good">80 / 80</div>
+      <div class="s">22/22 jobs · 0 sorry · 0 custom axioms</div>
+    </div>
+    <div class="stat">
+      <div class="k">Closed AST Binders</div>
+      <div class="v acc">11,524 / 11,514</div>
+      <div class="s">Phi / Jump families · 0 shadows</div>
+    </div>
+    <div class="stat">
+      <div class="k">Core Lean Library</div>
+      <div class="v">13,486 LOC</div>
+      <div class="s">9 modules + root · 17-p. paper</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Quantifier-alternation bounds in pure {<=} and the 4-layer Delta_6 Lean 4.36 verification stack">
+    <figcaption><strong>Left:</strong> Quantifier-alternation bounds in pure <code>ℒ = {≤}</code> comparing Lerman–Shore (1988), Shore (2007), Kjos-Hanssen (Dec. 2026), HHHN (Nov. 2026), Mira-Cult's unrefereed Dec. 7 note, and this repository's uniform Δ₆ result. <strong>Right:</strong> Four-layer formula and Lean 4.36 verification stack.</figcaption>
+  </figure>
+
+  <h2>1. Summary of Quantifier Bounds in Pure <code>(𝒟, ≤_T)</code></h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Result</th>
+        <th>Class in Pure <code>{≤}</code></th>
+        <th>Scope &amp; Nature</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Trivial baseline</td>
+        <td><code>Π₁</code> (<code>∀x (d ≤ x)</code>)</td>
+        <td>Only <code>0</code></td>
+      </tr>
+      <tr>
+        <td>Lerman–Shore (1988; companion <code>turing-degrees-obstructions</code>)</td>
+        <td class="pill-bad">No Σ₂ exists</td>
+        <td>Every <code>d &gt; 0</code> and every <code>w = x⁽ⁿ⁾</code> (n ≥ 1)</td>
+      </tr>
+      <tr>
+        <td>Shore (2007, <em>J. Math. Logic</em>)</td>
+        <td><code>Σ₇ ∧ Π₇</code> (<code>w = x″</code>); <code>Π₉</code> (<code>w = x′</code>, <code>0′</code>)</td>
+        <td>Direct, local (any jump ideal ∋ <code>0⁽ω⁾</code>), rigidity-free</td>
+      </tr>
+      <tr>
+        <td>Hart-Hodgson–Huang–Ng (Nov. 15, 2026; Mathathon T00003)</td>
+        <td><code>Π₆</code> for <code>w = x′</code> and <code>0′</code></td>
+        <td>Global, unrefereed, conditional on assumption <code>(T)</code></td>
+      </tr>
+      <tr>
+        <td>Kjos-Hanssen (Dec. 6, 2026)</td>
+        <td><code>Π₂₀</code> (tightened to <code>Π₁₁</code>)</td>
+        <td>Every <code>0 ≤ d ≤ 0′</code> (via rigidity)</td>
+      </tr>
+      <tr>
+        <td>Mira-Cult (Dec. 7, 2026; <code>Mira-Cult/math@67e4d74</code>)</td>
+        <td><code>Δ₄</code> (<code>Σ₄</code> and <code>Π₄</code>; announced)</td>
+        <td>Arithmetic degree singletons only; unrefereed, non-formalized (no <code>w = x⁽ⁿ⁾</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>This Repository</strong></td>
+        <td class="pill-good">Δ₆ (Σ₆ ∧ Π₆)</td>
+        <td><code>w = x′</code>, all <code>w = x⁽ⁿ⁾</code>, and every arithmetic <code>d</code> (global, via rigidity; Lean 4.36 AST/semantics core)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Core Lean 4.36 Modules (9 Modules + Root, 13,486 LOC)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Module</th>
+        <th class="num">LOC</th>
+        <th>Role</th>
+        <th>Verification Tier</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>TuringDelta6/Syntax.lean</code></td>
+        <td class="num">872</td>
+        <td>Pure <code>{≤}</code> syntax/semantics, literal <code>PrenexSigma</code>/<code>PrenexPi</code>, prenex closure engine, <code>isFree</code> lemmas</td>
+        <td class="pill-good">Unconditional Lean 4</td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/Delta6Formula.lean</code></td>
+        <td class="num">3,190</td>
+        <td>Literal ASTs of <code>Assign</code> (12 conjuncts incl. <code>axMExt</code>, Π₃), <code>Extends</code> (Π₃), <code>PinArith</code> (Π₂), <code>DiophExpr</code> MRDP compiler, closed <code>PhiSigma6_d</code> &amp; <code>PhiPi6_d</code></td>
+        <td class="pill-good">Unconditional Lean 4 <em>(indexed by <code>MrdpSpecs</code>)</em></td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/JumpRelation.lean</code></td>
+        <td class="num">194</td>
+        <td>Closed uniform Δ₆ formulas <code>JumpSigma6_c</code>/<code>JumpPi6_c</code> for <code>w = x⁽ⁿ⁾</code>, <code>isFree</code> (<code>{0, 1}</code>)</td>
+        <td class="pill-good">Unconditional Lean 4 <em>(indexed by <code>MrdpSpecs</code>)</em></td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/Algebra.lean</code></td>
+        <td class="num">562</td>
+        <td>3-copy <code>(0,1)+(0,2)+(0,1,2)</code> Lerman closure &amp; Δ₁-coding, anti-cheat standardness (<code>CodedArith.is_standard</code>), <code>graph_is_order_iso</code></td>
+        <td class="pill-acc">Unconditional (<code>is_standard</code> mod. Spector 1956)</td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/Persistence.lean</code></td>
+        <td class="num">473</td>
+        <td><code>one_round_persistence_elimination</code>, <code>dual_delta6_adequacy</code>, unconditional <code>single_bit_flip_extraction</code></td>
+        <td class="pill-acc">Lean 4 mod. <code>PublishedComputabilityTheorems</code></td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/ForcingBridge.lean</code></td>
+        <td class="num">1,149</td>
+        <td>Concrete <code>(⇐)</code> finite-use decoders, <code>extend_to_convergence_bit_flip</code>, off-branch invariance, pigeonhole, XOR OTP homeomorphism, <code>lemma_2_2_exactness</code></td>
+        <td class="pill-acc">Unconditional (<code>lemma_2_2_exactness</code> mod. <code>Lemma22Context</code>)</td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/Semantics.lean</code></td>
+        <td class="num">3,538</td>
+        <td>Non-vacuous Tarski-evaluation (<code>Formula.eval P.le</code>) theorems on literal ASTs, wiring onto <code>PhiSigma6_d</code>/<code>Pi6_d</code> &amp; <code>JumpSigma6_c</code>/<code>Pi6_c</code></td>
+        <td class="pill-acc">Lean 4 via <code>AssignRealization</code></td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/ACA0Decode.lean</code></td>
+        <td class="num">1,801</td>
+        <td>Direct Tarski-evaluation decoding of all 17 <code>axACA0</code> conjuncts (<code>eval_axACA0_complete</code>) + countability-guarded <code>MrdpCorrect</code> (C1–C5)</td>
+        <td class="pill-acc">17 <code>axACA0</code> iff uncond. given <code>StdArithSpec</code></td>
+      </tr>
+      <tr>
+        <td><code>TuringDelta6/NonVacuity.lean</code></td>
+        <td class="num">1,698</td>
+        <td>Explicit <code>Nonempty</code> consistency &amp; non-collapse proofs for <code>ExactPairChain</code>, <code>RigidChain</code>, <code>LermanClosedUSL</code>, <code>DegOp</code> / <code>Lemma22Context</code></td>
+        <td class="pill-good">Unconditional Lean 4</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <ul>
+    <li><strong>Borrowed Classical &amp; 2026 Theorems:</strong> Global Δ₆ adequacy assumes OpenAI's Oct. 6, 2026 rigidity theorem (<code>Aut(𝒟) = {id}</code>), Slaman–Woodin (2005, Theorems 3.2.3/3.2.4, 4.1.4/7.2.4, 4.1.7, 4.4.3, and Lemma 3.1.7), Spector (1956), Lachlan–Lebeuf (1976), and MRDP (1970).</li>
+    <li><strong>Exact Verification Boundary:</strong> Closed AST ranks, free variables, Lerman 3-copy closure, concrete finite-use bridge decoders, and all 17 <code>axACA0</code> Tarski-evaluation biconditionals are kernel-checked in Lean 4.36. Instantiating Cohen 2-genericity forcing (<code>Lemma22Context</code>), honest-witness construction (Lemma 2.3), concrete MRDP polynomials satisfying <code>MrdpCorrect</code> (C1–C5), and a concrete formalization of <code>(𝒟_T, ≤_T)</code> remain paper-level in <a href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/paper/main.tex">paper/main.tex</a>.</li>
+    <li><strong>What Would Falsify This:</strong> (a) A flaw in the 2026 <code>(𝒟, ≤_T)</code> rigidity proof; (b) an error in the paper-level Cohen 2-genericity forcing proof of Lemma 2.2 or Lemma 2.3; or (c) an obstruction preventing concrete MRDP polynomials from satisfying <code>MrdpCorrect</code> (C1–C5) or wiring <code>PublishedComputabilityTheorems</code> to <code>(𝒟_T, ≤_T)</code>.</li>
+  </ul>
+
+  <pre><code># 1. Build the zero-dependency Lean 4.36 core library (22 jobs, 0 errors, 0 sorry)
+lake build
+
+# 2. Audit all 80 headline theorems (only propext, Classical.choice, Quot.sound)
+lake env lean scripts/audit_axioms.lean
+
+# 3. Independent Python prenex quantifier-rank cross-check
+python3 scripts/verify_quantifiers.py</code></pre>
+
+  <footer>
+    Author: Josh Roberts · See <a href="https://github.com/jrobert1430-cyber/turing-degrees-delta6/blob/main/verify/verification_receipt.json">verify/verification_receipt.json</a> for the pinned build receipt. Standalone Level 2–5 lower bounds and bridge obstructions live in the companion repository <code>turing-degrees-obstructions</code> (6 modules, 7,077 LOC, 60 audited theorems).
+  </footer>
+</main>
+</body>
+</html>

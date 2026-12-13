@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Uniform Delta_6 Definability in (D, &lt;= _T) — Bounds and Verification Architecture</title>
+  <desc id="desc">Comparison of quantifier-alternation bounds in pure partial-order language L = {&lt;=} and the 4-layer Delta_6 proof and Lean 4.36 formalization stack.</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="960" height="400" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="sans" font-size="18" font-weight="700" fill="#f8fafc">Uniform Δ₆-Definability in Pure (𝒟, ≤_T)</text>
+  <text x="28" y="54" class="sans" font-size="12" fill="#94a3b8">Every arithmetic Turing degree d and iterated jump w = x⁽ⁿ⁾ in ℒ = {≤} · Lean 4.36 core</text>
+
+  <!-- Header Badge -->
+  <rect x="752" y="18" width="180" height="28" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="842" y="36" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#38bdf8">80/80 Theorems · 0 sorry</text>
+
+  <!-- Left Card: Quantifier-Alternation Bounds -->
+  <rect x="28" y="72" width="442" height="304" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="46" y="98" class="sans" font-size="14" font-weight="700" fill="#38bdf8">Quantifier-Alternation Bounds in Pure {≤}</text>
+  <text x="46" y="115" class="sans" font-size="11" fill="#94a3b8">Alternating ∀ / ∃ quantifier blocks (lower is sharper)</text>
+
+  <!-- Gridlines: x0=186, scale=10.5px per unit (max 20 => x=396) -->
+  <line x1="186" y1="130" x2="186" y2="322" stroke="#475569" stroke-width="1"/>
+  <line x1="207" y1="130" x2="207" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="228" y1="130" x2="228" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="249" y1="130" x2="249" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="280.5" y1="130" x2="280.5" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="301.5" y1="130" x2="301.5" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="396" y1="130" x2="396" y2="322" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Axis labels -->
+  <text x="186" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">0</text>
+  <text x="207" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">2</text>
+  <text x="228" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">4</text>
+  <text x="249" y="336" text-anchor="middle" class="mono" font-size="10" fill="#4ade80" font-weight="700">6</text>
+  <text x="280.5" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">9</text>
+  <text x="301.5" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">11</text>
+  <text x="396" y="336" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">20</text>
+
+  <!-- Row 1: Kjos-Hanssen (2026) Π20 -> Π11 -->
+  <text x="44" y="153" class="sans" font-size="11.5" fill="#cbd5e1">Kjos-Hanssen (2026)</text>
+  <rect x="186" y="138" width="210" height="20" rx="4" fill="#334155"/>
+  <rect x="186" y="138" width="115.5" height="20" rx="4" fill="#64748b"/>
+  <text x="402" y="152" class="sans" font-size="10.5" fill="#cbd5e1">Π₂₀ → Π₁₁</text>
+
+  <!-- Row 2: Shore (2007) Π9 -->
+  <text x="44" y="185" class="sans" font-size="11.5" fill="#cbd5e1">Shore (2007, JML)</text>
+  <rect x="186" y="170" width="94.5" height="20" rx="4" fill="#475569"/>
+  <text x="287" y="184" class="sans" font-size="10.5" fill="#cbd5e1">Π₉ (w=x′, local)</text>
+
+  <!-- Row 3: HHHN (Nov 2026) Π6 cond. (T) -->
+  <text x="44" y="217" class="sans" font-size="11.5" fill="#cbd5e1">HHHN (Nov 2026)</text>
+  <rect x="186" y="202" width="63" height="20" rx="4" fill="#a78bfa" fill-opacity="0.7"/>
+  <text x="255" y="216" class="sans" font-size="10.5" fill="#c4b5fd">Π₆ (w=x′, cond. T)</text>
+
+  <!-- Row 4: This Repo Δ6 = Σ6 ∧ Π6 (Highlighted) -->
+  <text x="44" y="249" class="sans" font-size="11.5" font-weight="700" fill="#4ade80">This Repo (Δ₆)</text>
+  <rect x="186" y="234" width="63" height="20" rx="4" fill="#4ade80"/>
+  <text x="255" y="248" class="sans" font-size="10.5" font-weight="700" fill="#4ade80">Σ₆ ∧ Π₆ (all d, w=x⁽ⁿ⁾)</text>
+
+  <!-- Row 5: Mira-Cult (Dec 7, 2026)* -->
+  <text x="44" y="281" class="sans" font-size="11.5" fill="#c4b5fd">Mira-Cult (Dec 7)*</text>
+  <rect x="186" y="266" width="42" height="20" rx="4" fill="#a78bfa" fill-opacity="0.2" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="234" y="280" class="sans" font-size="10.5" fill="#c4b5fd">Δ₄* (singletons, unref.)</text>
+
+  <!-- Row 6: Lerman-Shore (1988) Lower Bound -->
+  <text x="44" y="313" class="sans" font-size="11.5" font-weight="600" fill="#f87171">Lerman–Shore (1988)</text>
+  <rect x="186" y="298" width="21" height="20" rx="4" fill="#f87171" fill-opacity="0.3" stroke="#f87171" stroke-width="1.2"/>
+  <text x="213" y="312" class="sans" font-size="10.5" font-weight="600" fill="#f87171">No Σ₂ exists (d &gt; 0)</text>
+
+  <!-- Left Card Footnote -->
+  <text x="44" y="361" class="sans" font-size="10" fill="#94a3b8">*Unrefereed, non-formalized note (no w = x⁽ⁿ⁾). Open interval: Π₂ to Σ₅.</text>
+
+  <!-- Right Card: 4-Layer Proof & Lean Architecture -->
+  <rect x="490" y="72" width="442" height="304" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="508" y="98" class="sans" font-size="14" font-weight="700" fill="#38bdf8">Δ₆ Formula &amp; Lean 4.36 Verification Stack</text>
+  <text x="508" y="115" class="sans" font-size="11" fill="#94a3b8">Exact AST construction, reductions, and verification boundary</text>
+
+  <!-- Layer 1 -->
+  <rect x="508" y="129" width="406" height="46" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1"/>
+  <text x="520" y="148" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Closed Pure-{≤} Formulas: Phi / Jump</text>
+  <text x="520" y="165" class="sans" font-size="10.5" fill="#94a3b8">11,524 / 11,514 binders · 0 shadows · unconditional Lean AST</text>
+  <rect x="850" y="138" width="54" height="22" rx="6" fill="#14532d"/>
+  <text x="877" y="153" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#4ade80">Σ₆ / Π₆</text>
+
+  <!-- Layer 2 -->
+  <rect x="508" y="183" width="406" height="46" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="520" y="202" class="sans" font-size="12" font-weight="700" fill="#f8fafc">1-Round Persistence (ExtClause): ∀z₂ ∃A₂</text>
+  <text x="520" y="219" class="sans" font-size="10.5" fill="#94a3b8">Collapses 3 SW rounds → 1 · modulo Rigidity &amp; SW 2005</text>
+  <rect x="850" y="192" width="54" height="22" rx="6" fill="#0c4a6e"/>
+  <text x="877" y="207" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#38bdf8">Π₅</text>
+
+  <!-- Layer 3 -->
+  <rect x="508" y="237" width="406" height="46" rx="8" fill="#0f172a" stroke="#a78bfa" stroke-width="1"/>
+  <text x="520" y="256" class="sans" font-size="12" font-weight="700" fill="#f8fafc">World &amp; ACA₀ Decoding (Assign, Extends)</text>
+  <text x="520" y="273" class="sans" font-size="10.5" fill="#94a3b8">3-copy Δ₁ closure + 17 axACA0 iff + MRDP + N ≃ ℕ + PinArith (Π₂)</text>
+  <rect x="850" y="246" width="54" height="22" rx="6" fill="#3b0764"/>
+  <text x="877" y="261" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#c4b5fd">Π₃</text>
+
+  <!-- Layer 4 -->
+  <rect x="508" y="291" width="406" height="46" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="520" y="310" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Tree-Indexed Bridge + XOR OTP (R_map)</text>
+  <text x="520" y="327" class="sans" font-size="10.5" fill="#94a3b8">ForcingBridge decoders + paper-level Cohen 2-genericity (Lem. 2.2)</text>
+  <rect x="850" y="300" width="54" height="22" rx="6" fill="#1e293b"/>
+  <text x="877" y="315" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#38bdf8">Σ₂</text>
+
+  <!-- Bottom KPI summary inside right card -->
+  <text x="508" y="361" class="sans" font-size="11" font-weight="600" fill="#4ade80">13,486 LOC · 9 Core Modules · 22/22 Jobs · 0 Custom Axioms</text>
+</svg>
